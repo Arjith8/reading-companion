@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[oc]
+.venv/
+
+# Dev/test artifacts
+*.egg-info/
+dist/
+build/
+
+# Large data — mount these as volumes instead
+ostep/
+
+# Environment secrets
+.env
