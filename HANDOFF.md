@@ -1,6 +1,6 @@
 # Reader handoff for the next chat
 
-**Start here.** Run `git status --short` and `make eval` at the repo root. The working tree on `main` contains substantial uncommitted and untracked work, including the reader, voice input, tests, labels and benchmark runs. Preserve it. Read [agents.md](agents.md) and, before frontend changes, [frontend/AGENTS.md](frontend/AGENTS.md).
+**Start here.** Run `git status --short` and `make eval` at the repo root. Read [agents.md](agents.md) and, before frontend changes, [frontend/AGENTS.md](frontend/AGENTS.md).
 
 ## Current reader and backlog
 
@@ -31,7 +31,6 @@ The [README](README.md) covers setup, the user walkthrough and the [Sarvam produ
 - [ ] Hardware: repeat the overlay and Listen check on a physical phone. Test note dictation, chat and spoken recall using a microphone. Earlier dictation tests used generated speech.
 - [ ] Optional deployed Voice Agent: configure the four server settings described in [setup](README.md#voice-agents), restart the API, check `GET /reader/agent`, then verify a full call and disconnect. The unconfigured endpoint returns disabled.
 - [ ] Release: confirm the deadline and submission format in Discord, registration and team details, repository visibility and shareable demo link. Check textbook and video distribution terms before publishing. Personal uploads remain deferred.
-- [ ] Before sharing, rotate the previously shared Qdrant key, update local credentials and verify connectivity. The root `.env` is ignored. Keep account details and secrets outside project documents.
 - [ ] If hosting, set the frontend API URL at build time, allow the HTTPS origin on the API and test PDFs, streaming chat, recording and audio over HTTPS.
 
 ## Product decisions to preserve
@@ -48,9 +47,12 @@ Check the [library](http://localhost:3000/books), [health](http://localhost:8000
 
 ```sh
 make eval
+make eval-stress
 (cd backend && .venv/bin/python -m unittest discover -s tests)
 (cd frontend && node_modules/.bin/tsc --noEmit && node_modules/.bin/eslint .)
 (cd frontend && node --experimental-strip-types --test lib/*.test.mjs)
 ```
 
-The backend suite passed 23 checks with the live synthetic case skipped. The provider smoke test and the 16-case replay ran separately. Browser checks confirmed the final marker stays at 100% through chat open and close, and through reviewing a note from another chapter and returning. TypeScript, lint, both frontend test files and the production build passed.
+The latest offline run passed 35 backend tests and 17 frontend tests across three files. One opt-in live provider check was skipped. The [retrieval stress suite](backend/evaluation/README.md#retrieval-stress-suite) has 118 cases. Hybrid search retrieved all labeled evidence for 71 of 97 answerable cases and respected all 42 reading scopes. Three-part questions still need work.
+
+The provider smoke test and the 16-case replay ran separately. Browser checks confirmed the final marker stays at 100% through chat open and close, and through reviewing a note from another chapter and returning. TypeScript, lint and the production build passed.

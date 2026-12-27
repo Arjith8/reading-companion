@@ -9,7 +9,7 @@ FastAPI backend for the reading companion. Sarvam handles chat, embeddings, spee
 
 From the repository root, run `make setup`, configure the ignored root `.env` from [the template](../.env.example), then `make be`. PostgreSQL starts first. FastAPI runs migrations only when stored voice sessions are enabled for local use. Check [health](http://localhost:8000/health) and the [interactive API](http://localhost:8000/docs). Use `make restart` after changing server settings or rebuilding the container.
 
-For a local Python process, use Python 3.14 or later and uv. Point `DATABASE_URL` at a running PostgreSQL instance reachable from the host. Compose uses `db` inside its network. From this directory run:
+For a local Python process, use Python 3.14 or later and uv. For stored voice sessions, point `DATABASE_URL` at a running PostgreSQL instance reachable from the host. Compose uses `db` inside its network. From this directory run:
 
 ```sh
 uv sync
@@ -33,7 +33,9 @@ uv run --env-file ../.env uvicorn main:app --host 127.0.0.1 --port 8000 --reload
 | `POST /transcribe`, `POST /reader/dictate`, `POST /transcribe/speak` | Transcribe questions, dictate a note with selected vocabulary, or synthesize audio. |
 | `GET /reader/scan`, `POST /reader/scan/parse`, `POST /reader/scan` | Serve the saved exercise, parse the original exercise using Document AI, or answer from a single region. Live parsing is cached per process. |
 | `GET /reader/agent`, `POST /reader/agent` | Check availability and prepare a scoped revision call. |
-| `/voice/session` | Local-only opt-in WebSocket for stored audio turns with per-question permission. |
+| `/voice/session`, `/voice/sessions` and subpaths | Optional recording WebSocket and session history, playback and deletion endpoints. |
+
+Stored voice routes are disabled by default. Setting `ENABLE_LOCAL_VOICE_SESSIONS=true` and restarting the API enables them for everyone who can reach the server. The flag controls route registration. Compose publishes port 8000 on all host interfaces by default. For a private single-user setup, bind the backend to `127.0.0.1:8000:8000` in Compose before enabling these routes. Keep them disabled on shared deployments.
 
 ## Indexing and verification
 
