@@ -1,4 +1,4 @@
-.PHONY: setup start stop restart build logs fe be ingest help
+.PHONY: setup start stop restart build logs fe be ingest eval help
 
 # ── Colours ──────────────────────────────────────────────────────────────────
 CYAN  := \033[0;36m
@@ -54,4 +54,7 @@ fe: ## Start frontend dev server only
 # ── Data ──────────────────────────────────────────────────────────────────────
 ingest: ## Run the ingestion pipeline (parse → chunk → embed → Qdrant)
 	@echo "$(CYAN)▶ Running ingestion pipeline…$(RESET)"
-	cd backend && uv run python ingest.py
+	cd backend && uv run --env-file ../.env python ingest.py
+
+eval: ## Compare saved retrieval runs offline
+	@cd backend && python3 -m evaluation.report evaluation/runs/production.json evaluation/runs/dense.json evaluation/runs/bm25.json evaluation/runs/hybrid.json
