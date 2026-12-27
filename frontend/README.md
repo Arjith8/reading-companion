@@ -1,36 +1,33 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Reading Companion frontend
 
-## Getting Started
+The Next.js reader opens a preloaded book, keeps notes in the browser and links chat evidence back to PDF words. See the [product guide](../README.md) and the [15-second recording](public/demo/Reading-Companion-15s.mp4).
 
-First, run the development server:
+## Development
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
+Start the API with `make be` from the repository root. From this directory use the pnpm version in [package.json](package.json).
+
+```sh
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [the homepage](http://localhost:3000). The default API address is `http://localhost:8000`. To override it, set `NEXT_PUBLIC_BACKEND_URL` in `frontend/.env.local` before running dev or building. The root Compose environment configures the server separately. The API allows the localhost frontend origin. For deployment, configure the deployed origin and HTTPS for microphone access.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Reader walkthrough
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Select text and save a **Note**. Open **Highlights → Review my highlights** for local recall. Notes without any text are skipped. Reveal the quote, open it in the PDF, then return to the original position.
+- Open two source links in one answer. Each should show a chapter, page and marked words when the source has word offsets. **Back to reading** returns to the first bookmark. A temporary preview skips progress writes.
+- Translate a long passage into Hindi and Tamil. Scroll inside the overlay to the final line. Play **Listen**, change language and close the overlay. Check that playback stops and the original reading position returns.
+- Try **Quiz** before chapter completion, after a quick scan and after sustained reading. The locked state offers local note review. A failed study request offers a retry.
 
-## Learn More
+## Checks
 
-To learn more about Next.js, take a look at the following resources:
+```sh
+pnpm exec tsc --noEmit
+pnpm lint
+node --experimental-strip-types --test lib/*.test.mjs
+pnpm build
+pnpm start --hostname localhost --port 3000
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Check [the recording](http://localhost:3000/demo/Reading-Companion-15s.mp4) after startup. Saved browser data is specific to the browser and origin. Use a separate browser profile for first-use testing. The optional Voice Agents button requires a [configured deployment](../README.md#voice-agents).

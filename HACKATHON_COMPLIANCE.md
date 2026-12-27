@@ -1,10 +1,10 @@
 # Sarvam Year-End Hackathon Compliance Checklist
 
-Project idea: **Resolution 01 — Read More Books**  
-Working concept: a product that helps people read more and remember what they read.
+Selected track: **Resolution 01 — Read More Books**
+Problem: Students reading a technical textbook can work through a difficult line in their preferred language, save what they understood and come back to the evidence without losing their place.
 
-Last checked: 2026-12-24  
-Primary source: <https://www.sarvam.ai/year-end-hackathon>  
+Product evidence updated after the live permission replay. The links and points below are from the earlier event review. Final form and deadline verification remain open.
+Primary source: <https://www.sarvam.ai/year-end-hackathon>
 FAQ: <https://www.sarvam.ai/year-end-hackathon/faq>
 
 ## How to use this file
@@ -15,82 +15,82 @@ Check the boxes as we complete the project. Before submitting, resolve every ite
 
 - [ ] **Required:** Register on Luma using the email we will use for all hackathon forms.
 - [ ] **Required:** Join the official Sarvam Discord.
-- [ ] **Required:** Obtain a Sarvam API key from Indus.
+- [ ] **Required:** A working API key is configured. Confirm the account and key origin match the registration rules.
 - [ ] Confirm whether we are submitting solo or as a team.
 - [ ] If a team: keep the team at four or fewer people, have every teammate register on Luma, and use the exact same team name in updates.
 
 ## 2. Track fit
 
 - [ ] **Required:** Select **Read More Books / Resolution 01** as the one main track in the final submission.
-- [ ] **Required:** The product clearly helps users read more, remember what they read, or both.
-- [ ] Write a one-sentence problem statement that makes the reading benefit obvious.
-- [ ] Define the target reader and the specific reading behavior we are improving.
-- [ ] Demonstrate the complete user loop: input a book/text → useful reading support → retention or follow-up action.
-- [ ] Avoid presenting the project primarily as a generic chatbot, summarizer, or unrelated productivity tool.
+- [x] **Required:** The product clearly helps users read more, remember what they read, or both.
+- [x] Write a one-sentence problem statement that makes the reading benefit obvious.
+- [x] Define the target reader and the specific reading behavior we are improving.
+- [x] Demonstrate the complete user loop: input a book/text → useful reading support → retention or follow-up action.
+- [x] Avoid presenting the project primarily as a generic chatbot, summarizer, or unrelated productivity tool.
 
-Suggested positioning:
-
-> A reading companion that makes it easier to start, understand, revisit, and remember books—especially for readers who prefer Indian languages or mixed-language interaction.
+The [recording](frontend/public/demo/Reading-Companion-15s.mp4) follows a new reader through the library, on-page Hindi translation, note saving and a return to the source. For a live retention check, select **Highlights → Review my highlights**, recall the passage from a note and reveal it. This works before chapter completion.
 
 ## 3. Sarvam product requirement
 
-- [ ] **Required:** Use at least one Sarvam AI product in the working product.
-- [ ] **Required:** Make a real API call from the application code; do not merely mention Sarvam in the README.
+- [x] **Required:** Use at least one Sarvam AI product in the working product.
+- [x] **Required:** Make a real API call from the application code.
 - [ ] **Required:** Keep the repository public so judges can verify product usage.
-- [ ] **Required:** Document exactly which Sarvam product(s) are used, where they are used, and what value they provide.
+- [x] **Required:** Document exactly which Sarvam product(s) are used, where they are used, and what value they provide.
 - [ ] If using multiple products, confirm that each one is genuinely integrated and demonstrable.
 - [ ] Keep API keys and secrets out of the repository; provide environment-variable setup instructions instead.
 
-Potentially relevant Sarvam products for this idea:
+### Products used and evidence
 
-- Sarvam 105B / Token Factory — conversational reading companion, questions, recall prompts, and personalization.
-- Mayura / Sarvam Translate — translate or explain passages in Indian languages.
-- Saaras / Dictate — voice input for notes, questions, or reading reflections.
-- Bulbul — spoken summaries, pronunciation help, or audio recap.
-- Document AI — parse books, PDFs, or scanned reading material where permitted.
+Use the [product table in the README](README.md#sarvam-products-used) for the complete implementation and code links. The eight rows cover language generation, evidence checking, translation, speech, note dictation, document parsing and hosted embeddings. The optional deployed Voice Agent is excluded from the working-product list. Individual point categories still need confirmation against the submission form.
+
+### Recorded integrations
+
+- **Sarvam 105B** checks ambiguous evidence, streams answers and generates quizzes and revision cards. See [chat](backend/routers/chat.py) and [study](backend/routers/study.py).
+- **Sarvam Embeddings** serves EmbeddingGemma 2 for [book ingestion](backend/ingest.py) and question retrieval. Qdrant holds the passage vectors. The [benchmark](backend/evaluation/README.md) records the live results.
+- **Saaras v4** transcribes [dictated questions](frontend/components/chat/useDictation.ts) into an editable chat draft. Browser verification used generated speech.
+- **Bulbul v4 Flash** reads [chat replies](frontend/components/chat/MessageBubble.tsx) aloud while the PDF stays open. Both speech features use the [speech provider](backend/speech_provider/sarvam_speech.py).
 
 ## 4. Build and progress points
 
 The leaderboard is worth 10% of the final score. The other 90% comes from judges reviewing the submission.
 
-### Progress stages
+### Leaderboard checklist
 
-- [ ] **Started (5 points):** Public repo exists and code calls at least one Sarvam API.
-- [ ] **Building (15 points):** Core feature works through a live link or demo clip.
-- [ ] **Shipped (25 points):** Final submission is made, README has setup steps, and there is a working link or demo video.
+The [official points page](https://www.sarvam.ai/year-end-hackathon#points) awards 10 points for each of the first three products used in a real feature and 5 for each additional product. The [FAQ](https://www.sarvam.ai/year-end-hackathon/faq) confirms the 10% leaderboard weighting. These are leaderboard points. Final judging also considers how central Sarvam is to the reading experience.
 
-### Build with Sarvam — up to 30 points
+- [ ] Verify the approved product names on the update form. Match the [eight integration rows](README.md#sarvam-products-used) to the actual choices. Confirm embedding eligibility and whether the form groups products. Count Dictate for spoken notes and Saaras for question drafts. Hold Voice Agents until a deployed call succeeds.
+- [ ] Record the latest stage only. Started earns 10, Building 30 and Shipped 50. Shipping requires submission, a setup README and a working link or demo video.
+- [ ] Check public commits for each build day. Each day earns 5 with a 15-point bonus for all five days.
+- [ ] Verify each supported Indian language end to end. Each earns 2 points for up to 10 languages.
+- [ ] Collect a working public link and demo video worth 10 each, plus 5 for setup instructions in the README.
+- [ ] Keep approved social post links. Each earns 4 points up to five posts per day, resetting at midnight IST. Include `@SarvamAI`, `@SarvamForDevs` and `#SarvamYearEndHackathon`.
+- [ ] Submit detailed product feedback once for 10 points using the registered email.
+- [ ] Review the five project criteria worth up to 10 each. They cover functionality, Sarvam depth, usefulness, originality and polish.
 
-- [ ] Track which Sarvam products are actually used in public code.
-- [ ] Target up to three meaningful integrations (10 points each); do not add superficial integrations just for points.
+### Reader integrations and verification
 
-### Build streak — up to 15 points
+- [Prism](backend/routers/chat.py) checks whether the selected chapters support all parts of a question. The [saved live replay](backend/evaluation/README.md#live-permission-replay) passed all 16 scoped decisions. Separate synthetic cases also passed.
+- [Sarvam Translate](frontend/components/reader/PassageTools.tsx) overlays Hindi and Tamil on PDF passages and pages with read-aloud. Technical tokens are restored after translation. Short chat replies and practice cards share the same translation control.
+- [Document AI](backend/routers/reader.py) extracted regions from an original scanned exercise. Scan lab includes the saved result, a live parse and a citation that focuses the selected region.
+- [Dictate](frontend/components/chat/useDictation.ts) adds spoken notes to highlights. The live test used synthesized speech. The question microphone still uses Saaras.
+- [Voice Agents](frontend/components/reader/VoiceRevision.tsx) has a browser SDK and a backend signing route. Verify an actual call after deployment before claiming this product. Spoken flashcards work with the speech and chat services independently.
 
-- [ ] **Required for points:** Commit to the public repository on each build day, up to five days.
-- [ ] Make commits meaningful and easy to understand.
-- [ ] Do not wait until the final day to make the project appear complete.
+The [15-second walkthrough](frontend/public/demo/Reading-Companion-15s.mp4) shows the production reader, in-place translation, a saved note and a jump to its highlighted source.
 
-### Sharing — up to 20 points
+### Findings for the update form
 
-- [ ] Share progress in up to two social posts.
-- [ ] Each post is about this build and includes `@SarvamAI`, `@SarvamForDevs`, and `#SarvamYearEndHackathon`.
-- [ ] Add each post through the hackathon's social-post form using the registered email.
-- [ ] Keep the post links for the final checklist.
-
-### Community — up to 10 points
-
-- [ ] Submit one detailed, useful Sarvam product feedback report if we find a bug, rough edge, or improvement.
-- [ ] Participate constructively in Discord and help other builders where possible.
-- [ ] Record any approved feedback or organiser recognition.
+- The initial rewrite search confused scheduling tickets with ticket locks and asked to expand scope on two supported comparisons. Hybrid retrieval plus Prism and quote review resolved the three cases on the saved histories. Seven of the 45 whole-book questions still lack at least one expected fact in the first five results.
+- Switching languages could leave hidden audio playing. The reader now stops the player when hiding the translation and keeps the translated text available. Hindi and Tamil playback reached the Stop state during the narrow-screen walkthrough.
+- The actual recording shows the preloaded reader. The original scanned exercise is available separately. A live Voice Agents call, hardware microphone and independent reader evaluation are pending.
 
 ## 5. Submission readiness
 
 - [ ] **Required:** Public GitHub repository URL is final and accessible without credentials.
-- [ ] **Required:** README includes project purpose, target user, track, feature overview, Sarvam products used, setup steps, environment variables, and run instructions.
-- [ ] **Required:** Working live link or demo video is available.
-- [ ] Demo shows the main user journey in a short, reliable sequence.
-- [ ] Demo makes the Sarvam-powered behavior visible rather than hiding it behind unexplained output.
-- [ ] README includes limitations, known issues, and any content/licensing assumptions.
+- [x] **Required:** README includes project purpose, target user, track, feature overview, Sarvam products used, setup steps, environment variables, and run instructions.
+- [x] **Required:** The [15-second video](frontend/public/demo/Reading-Companion-15s.mp4) plays from the local production build. A shareable URL is pending.
+- [x] Demo shows the main user journey in a short, reliable sequence.
+- [x] The recording shows a real English selection becoming a Hindi PDF overlay. The [README](README.md#sarvam-products-used) names the translation service.
+- [x] README includes limitations, known issues, and any content/licensing assumptions.
 - [ ] README includes team members and roles, if applicable.
 - [ ] Final submission names the problem statement and selected track consistently with this file.
 - [ ] **Required:** Follow the final submission format and deadline announced in Discord; the public page says details will be shared there before the deadline.
@@ -103,21 +103,41 @@ These are practical best practices derived from the page's “Build. Experiment.
 - [ ] Solve one clear reading problem exceptionally well instead of building a broad collection of loosely connected features.
 - [ ] Make the first useful result fast and obvious.
 - [ ] Show a complete, polished happy path with sensible empty, loading, and error states.
-- [ ] Include at least one feature that improves retention, such as active recall, spaced review, highlights-to-questions, or a personal reading memory.
+- [x] Quiz favors recently completed chapters. Revise uses flashcards weighted toward older completions. Both skip quick scans, front matter and dialogues.
 - [ ] Test with real reading material and at least a few representative users or reading sessions.
-- [ ] If supporting Indian languages, test the actual language/script and code-mixed cases in the demo.
-- [ ] Report what worked, what failed, and what we learned from using Sarvam products.
-- [ ] Keep the demo reproducible: seed data, sample document, fallback behavior, and clear setup instructions.
+- [x] Hindi and Tamil overlays and audio playback were checked with a long English test passage at 375 × 667. The video demonstrates Hindi.
+- [ ] Verify script quality and code-mixed terms on a physical phone with a fluent reader.
+- [x] Report what worked, what failed, and what we learned from using Sarvam products.
+- [x] Keep the demo reproducible: seed data, sample document, fallback behavior, and clear setup instructions.
 - [ ] Do not claim features, accuracy, language support, or model usage that the demo cannot substantiate.
+
+### Video preparation
+
+- [x] [Agent Vector product review](frontend/public/demo/Agent-Vector-Review.mp4) with synthetic narration, [captions](demo/Agent-Vector-Review.srt), touch indicators and a closing assessment. This is an AI walkthrough with a real reading bookmark and streak. Independent reader testing is pending.
+
+- [x] Slide 8 shows the daily goal recommendation with seven two-page days. In the isolated browser the three-page suggestion and manual ten-page override both saved. Slides 9 and 10 use the original mascot artwork at 24 fps.
+
+- [x] The last slide shows the proud cat using a staged seven-day streak. It opens the PDF after the tears. Both mascot scenes run locally.
+
+- [x] [Editable final walkthrough](demo/Reading-Companion.pptx) and [PDF preview](demo/Reading-Companion.pdf) with a 15-second product capture, timed presenter notes and measured retrieval results.
+- [x] Verified the ten-day animation and its two actions with a saved test bookmark. The appearance is controlled by browser-local time. The previous 15-second capture predates the illustrated dialogs.
+- [ ] Record and review the final cut. Use the 29th as the working target and confirm the submission deadline separately.
+
+### Final reading check
+
+Open the book and save a note, then use **Review my highlights → Reveal passage → View in PDF → Back to reading**. Verify the return bookmark. Opening chat at the chapter end must keep the reading marker at 100%. The physical phone and first-time reader checks are tracked in the [handoff](HANDOFF.md#remaining-checks).
 
 ## 7. Evidence to collect before submission
 
+- [x] [Saved development results](backend/evaluation/README.md). All labeled evidence was present in the first five results for 38/45 whole-book questions and 8/8 supported histories. The 16 live permission decisions matched the labels with no scope violations. The earlier rewrite pipeline scored 35/45 and made three incorrect permission decisions.
+
 - [ ] Repository URL:
 - [ ] Live app URL:
-- [ ] Demo video URL:
-- [ ] Selected track:
-- [ ] One-sentence problem statement:
-- [ ] Sarvam products used and the feature each powers:
+- [x] [Local MP4](frontend/public/demo/Reading-Companion-15s.mp4) and [setup instructions](README.md#run-locally).
+- [ ] Public demo URL verified in a signed-out browser.
+- [x] Selected track: Resolution 01 — Read More Books
+- [x] Reader problem: Technical readers lose their place when they leave the book to understand a difficult passage.
+- [x] [Sarvam products, features and implementation links](README.md#sarvam-products-used).
 - [ ] Registered email:
 - [ ] Team name and members:
 - [ ] Social post URLs:
@@ -133,8 +153,8 @@ These are practical best practices derived from the page's “Build. Experiment.
 
 ## Final sign-off
 
-- [ ] The product genuinely fits Read More Books.
-- [ ] At least one Sarvam API is used in working code.
+- [x] The product genuinely fits Read More Books.
+- [x] At least one Sarvam API is used in working code.
 - [ ] Public repo, README, live link/demo, and final submission are ready.
 - [ ] Progress updates, daily commits, and social posts have been recorded where applicable.
 - [ ] Discord instructions and deadline have been checked immediately before submission.
