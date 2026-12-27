@@ -1,0 +1,52 @@
+[
+  {
+    "text": "SYSTEMS LAB / STORAGE",
+    "kind": "header",
+    "box": [
+      0.05454545454545454,
+      0.06693306693306693,
+      0.3592727272727273,
+      0.1018981018981019
+    ]
+  },
+  {
+    "text": "A disk array experiment",
+    "kind": "section-title",
+    "box": [
+      0.05381818181818182,
+      0.14585414585414586,
+      0.7003636363636364,
+      0.21478521478521478
+    ]
+  },
+  {
+    "text": "Four identical disks each hold 2 TB. We compare usable space and the time to read the same file in three configurations.",
+    "kind": "paragraph",
+    "box": [
+      0.05527272727272727,
+      0.2547452547452547,
+      0.8421818181818181,
+      0.3516483516483517
+    ]
+  },
+  {
+    "text": "Layout | Usable space | Read time | \nRAID 0 | 8 TB | 12 seconds | \nRAID 1 | 4 TB | 19 seconds | \nRAID 5 | 6 TB | 16 seconds |",
+    "kind": "table",
+    "box": [
+      0.056,
+      0.4145854145854146,
+      0.9389090909090909,
+      0.7722277722277723
+    ]
+  },
+  {
+    "text": "Which layout gives up the most space? How much does it lose?",
+    "kind": "paragraph",
+    "box": [
+      0.05454545454545454,
+      0.8481518481518482,
+      0.8341818181818181,
+      0.8921078921078921
+    ]
+  }
+]

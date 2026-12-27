@@ -56,16 +56,18 @@ class SarvamSpeechProvider(SpeechProvider):
         if request.language_code:
             data["language_code"] = request.language_code
 
+        # MediaRecorder includes a codec parameter. Sarvam expects the base media type.
+        media_type = request.content_type.partition(";")[0].strip()
         response = httpx.post(
             _STT_URL,
             headers=_api_headers(self._api_key),
             data=data,
-            files={"file": (request.filename, request.audio_bytes, request.content_type)},
+            files={"file": (request.filename, request.audio_bytes, media_type)},
             timeout=120.0,
         )
         response.raise_for_status()
         payload = response.json()
         return STTResult(
             transcript=payload.get("transcript", ""),
-            language_code=payload.get("language_code", request.language_code or "unknown"),
+            language=payload.get("language_code") or request.language_code or "unknown",
         )

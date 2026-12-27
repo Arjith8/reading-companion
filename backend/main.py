@@ -4,7 +4,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from migrations.run_migrations import run as run_migrations
-from routers import search, chat, transcribe, voice
+from routers import study, books, search, chat, transcribe, voice, reader
+
 
 
 @asynccontextmanager
@@ -22,10 +23,14 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(books.router)
+app.include_router(study.router)
 app.include_router(search.router)
 app.include_router(chat.router)
 app.include_router(transcribe.router)
+
 app.include_router(voice.router)
+app.include_router(reader.router)
 
 
 @app.get("/health")
