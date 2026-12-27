@@ -66,6 +66,14 @@ export function PlusIcon({ className }: IconProps) {
   );
 }
 
+export function CloseIcon({ className }: IconProps) {
+  return (
+    <Svg className={className}>
+      <path d="m6 6 12 12M18 6 6 18" />
+    </Svg>
+  );
+}
+
 export function MenuIcon({ className }: IconProps) {
   return (
     <Svg className={className}>
@@ -94,6 +102,15 @@ export function ClockIcon({ className }: IconProps) {
   );
 }
 
+export function ChatIcon({ className }: IconProps) {
+  return (
+    <Svg className={className}>
+      <path d="M21 11.5a9 9 0 0 1-9 9 10 10 0 0 1-4.2-1L3 21l1.5-4.8A9 9 0 1 1 21 11.5Z" />
+      <path d="M8 10h8m-8 4h5" />
+    </Svg>
+  );
+}
+
 export function ListChecksIcon({ className }: IconProps) {
   return (
     <Svg className={className}>
@@ -110,6 +127,14 @@ export function ChevronDownIcon({ className }: IconProps) {
   return (
     <Svg className={className}>
       <path d="m6 9 6 6 6-6" />
+    </Svg>
+  );
+}
+
+export function TrashIcon({ className }: IconProps) {
+  return (
+    <Svg className={className}>
+      <path d="M3 6h18M9 6V3h6v3M5 6l1 14a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-14M10 10v7m4-7v7" />
     </Svg>
   );
 }
