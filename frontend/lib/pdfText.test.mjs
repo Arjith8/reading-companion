@@ -1,6 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { passageText, splitPassage } from "./pdfText.ts";
+import { passageText, selectionActions, splitPassage } from "./pdfText.ts";
+
+test("chat and notes use the complete word range or ask for a smaller selection", () => {
+  const passage = { text: "a".repeat(1850), page: 2, from: 10, to: 310 };
+  assert.equal(selectionActions([passage]).chat, passage);
+  const long = selectionActions([{ ...passage, text: passage.text + "b" }]);
+  assert.equal(long.chat, undefined);
+  assert.equal(long.note.text.length, 1851);
+  assert.match(long.hint, /1,850/);
+  const multiple = selectionActions([passage, { ...passage, page: 3 }]);
+  assert.equal(multiple.note, undefined);
+  assert.equal(multiple.chat, undefined);
+  assert.match(multiple.hint, /one page/);
+});
 
 test("the reader joins wrapped words and separates paragraphs", () => {
   const words = [

@@ -251,7 +251,7 @@ export default function ChatShell({ book }: { book: Book }) {
         replying={replying}
         onAsk={(ch, page, text, from, to) => {
           setPanel("chat");
-          send(`Explain this passage from Ch. ${ch.id}, page ${page}: “${text.slice(0, 1800)}”`, ch.id, { page, text, from, to });
+          send(`Explain this passage from Ch. ${ch.id}, page ${page}: “${text}”`, ch.id, { page, text, from, to });
         }}
       />
     }>

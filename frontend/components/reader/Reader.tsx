@@ -9,6 +9,7 @@ import { ArrowRightIcon } from "@/components/ui/icons";
 import { useReadingTracker } from "./useReadingTracker";
 import ReadingRail from "./ReadingRail";
 import { PAGE_GAP } from "@/lib/readerProgress";
+import { selectionActions } from "@/lib/pdfText";
 import type { Chapter, ChunkSource } from "@/lib/types";
 import PdfPage from "./PdfPage";
 import { HighlightNote, Panel, button, primary } from "./PassageTools";
@@ -301,6 +302,7 @@ function ChapterView({ book, chapter, start, url, marks, highlight, activePositi
   }, [info, url, marks, citation, translation, pane]);
   const [failed, setFailed] = useState(false);
   const [selected, setSelected] = useState<Highlight[]>([]);
+  const selection = selectionActions(selected);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
@@ -408,14 +410,17 @@ function ChapterView({ book, chapter, start, url, marks, highlight, activePositi
           {!!selected.length && (
             <div className="absolute left-1/2 top-16 z-20 flex w-max max-w-[95%] -translate-x-1/2 flex-wrap justify-center gap-1 rounded-xl border border-zinc-200 bg-white p-2 text-sm shadow-lg dark:border-zinc-700 dark:bg-zinc-900" onMouseDown={(event) => event.preventDefault()}>
               <button className="rounded-md bg-yellow-200 px-3 py-1.5 font-medium text-zinc-900" onClick={() => highlight(selected)}>Highlight</button>
-              <button className={action} onClick={() => note(selected[0])}>Note</button>
+              <button className={action} disabled={!selection.note} onClick={() => selection.note && note(selection.note)}>Note</button>
               <button className={action} onClick={() => openTranslation(
                 selected.map((range) => ({ page: range.page, range }))
               )}>Translate</button>
-              <button className={action} disabled={replying || selected.length > 1} onClick={() => {
-                ask(selected[0].page, selected[0].text.slice(0, 1850), selected[0].from, selected[0].to);
+              <button className={action} disabled={replying || !selection.chat} onClick={() => {
+                const passage = selection.chat;
+                if (!passage) return;
+                ask(passage.page, passage.text, passage.from, passage.to);
                 window.getSelection()?.removeAllRanges();
               }}>Ask chat</button>
+              {selection.hint && <p role="status" className="w-full max-w-72 text-center text-xs">{selection.hint}</p>}
             </div>
           )}
         </div>

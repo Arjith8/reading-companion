@@ -1,6 +1,19 @@
 // The coordinates in the selectable layer are percentages of the PDF page.
 export type Word = [text: string, left: number, top: number, width: number, height: number];
 
+// Reserve room in the 2,000-character query for the chapter and page label.
+export function selectionActions<T extends { text: string }>(ranges: T[]) {
+  if (!ranges.length) return {};
+  if (ranges.length > 1) {
+    return { hint: "Select text on one page for Note or Ask chat. Highlight and Translate cover all selected pages." };
+  }
+  const passage = ranges[0];
+  if (passage.text.length > 1850) {
+    return { note: passage, hint: "Select up to 1,850 characters to ask chat about the full passage." };
+  }
+  return { note: passage, chat: passage };
+}
+
 export function passageText(words: Word[]) {
   let text = "";
   let previous: Word | undefined;
