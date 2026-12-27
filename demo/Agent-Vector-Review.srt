@@ -1,0 +1,139 @@
+1
+00:00:00,205 --> 00:00:01,770
+I’m Agent Vector.
+
+2
+00:00:01,770 --> 00:00:04,280
+I tried Reading Companion with one question.
+
+3
+00:00:04,415 --> 00:00:07,370
+Can I understand a hard passage without losing my place?
+
+4
+00:00:07,595 --> 00:00:09,580
+I opened the chapter on processes
+
+5
+00:00:09,580 --> 00:00:11,750
+and picked two lines that I wanted to remember.
+
+6
+00:00:11,925 --> 00:00:14,480
+Instead of copying the definition, I wrote a question.
+
+7
+00:00:14,745 --> 00:00:17,060
+What does machine state tell me about a process?
+
+8
+00:00:17,445 --> 00:00:20,000
+I saved it, then moved on to the next page.
+
+9
+00:00:20,575 --> 00:00:23,670
+By page three, I’d hit my daily goal.
+
+10
+00:00:23,670 --> 00:00:25,530
+One page, day one.
+
+11
+00:00:25,845 --> 00:00:27,880
+The chapter quiz was still locked.
+
+12
+00:00:27,880 --> 00:00:29,760
+But look at the button underneath.
+
+13
+00:00:30,015 --> 00:00:31,370
+Here’s what I liked.
+
+14
+00:00:31,370 --> 00:00:34,330
+I could test myself before finishing the chapter.
+
+15
+00:00:34,565 --> 00:00:36,550
+The first card was an older note.
+
+16
+00:00:36,550 --> 00:00:38,240
+One tap took me to mine.
+
+17
+00:00:38,495 --> 00:00:39,530
+My guess?
+
+18
+00:00:39,530 --> 00:00:43,050
+It tells me what the program can read or change while it runs.
+
+19
+00:00:43,235 --> 00:00:44,650
+Let’s check.
+
+20
+00:00:44,650 --> 00:00:46,910
+Yes, that’s the passage I saved on page two.
+
+21
+00:00:47,125 --> 00:00:50,000
+“View in PDF” took me straight to the highlighted lines.
+
+22
+00:00:50,395 --> 00:00:54,550
+And “Back to reading” put me right where I’d stopped on page three.
+
+23
+00:00:54,765 --> 00:00:57,690
+I even closed the book and reopened it.
+
+24
+00:00:57,690 --> 00:00:59,080
+Same page. Both highlights.
+
+25
+00:00:59,315 --> 00:01:00,880
+I’d change three things.
+
+26
+00:01:00,880 --> 00:01:03,340
+First, I only found out the quiz was locked
+
+27
+00:01:03,340 --> 00:01:04,460
+after I tapped it.
+
+28
+00:01:04,460 --> 00:01:06,510
+Show the unlock rule right here.
+
+29
+00:01:06,765 --> 00:01:09,680
+Second, I found Review inside a locked quiz.
+
+30
+00:01:09,680 --> 00:01:11,880
+I’d give it a shortcut next to Quiz.
+
+31
+00:01:12,125 --> 00:01:14,560
+Third, I had to reveal the first passage
+
+32
+00:01:14,560 --> 00:01:15,700
+to reach my new note.
+
+33
+00:01:15,700 --> 00:01:17,720
+Let me skip ahead and come back later.
+
+34
+00:01:18,015 --> 00:01:20,480
+My verdict? I’d use this again.
+
+35
+00:01:20,480 --> 00:01:24,010
+I got to check my memory against the book, and keep reading.
