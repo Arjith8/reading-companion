@@ -1,22 +1,53 @@
+import { completedChapters } from "./storage";
+import { sample, selectExcerpts, type Book } from "./book";
 import type { ChunkSource, Reply } from "./types";
 
-const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL ?? "http://localhost:8000";
+export const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL ?? "http://localhost:8000";
 
 export async function fetchAssistantReply(
+  book: Book,
   prompt: string,
   focusChapterId?: number,
+  passage?: { page: number; text: string; from: number; to: number },
   onToken?: (token: string) => void,
   onSources?: (sources: ChunkSource[]) => void,
+  signal?: AbortSignal,
+  fullBook = false,
 ): Promise<Reply> {
   const body: Record<string, unknown> = { query: prompt, top_k: 5 };
-  if (focusChapterId != null) {
-    body.chapter_slug = undefined;
+  body.book_title = book.title;
+  const completed = completedChapters(book);
+  body.completed_chapters = completed.map((ch) => ch.slug);
+  body.full_book = fullBook;
+  const chapter = book.parts.flatMap((part) => part.chapters)
+    .find((item) => item.id === focusChapterId);
+  if (!fullBook && passage && chapter) {
+    body.excerpts = [{
+      chapter_num: chapter.id,
+      chapter_title: chapter.title,
+      section: `Page ${passage.page}`,
+      content: passage.text,
+    }];
+  } else if (book.id !== sample.id) {
+    const local = fullBook ? book : {
+      ...book,
+      parts: book.parts.map((part) => ({
+        ...part,
+        chapters: part.chapters.filter((ch) => completed.some((done) => done.id === ch.id)),
+      })),
+    };
+    const passages = selectExcerpts(local, prompt, fullBook ? undefined : focusChapterId);
+    if (!passages.length) return { content: "No passages found.", sources: [], needsPermission: !fullBook };
+    body.excerpts = passages;
+  } else if (!fullBook && chapter) {
+    body.chapter_slug = chapter.slug;
   }
 
   const response = await fetch(`${BACKEND_URL}/chat`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
+    signal,
   });
 
   if (!response.ok || !response.body) {
@@ -42,8 +73,15 @@ export async function fetchAssistantReply(
       const raw = line.slice(6);
       try {
         const event = JSON.parse(raw);
+        if (event.type === "permission_required") {
+          return { content: "", sources: [], needsPermission: true };
+        }
         if (event.type === "metadata") {
-          sources = event.sources ?? [];
+          sources = (event.sources ?? []).map((source: ChunkSource) =>
+            passage && !fullBook ? {
+              ...source, page: passage.page, word_start: passage.from, word_end: passage.to,
+            } : source
+          );
           onSources?.(sources);
         } else if (event.token) {
           content += event.token;
@@ -55,16 +93,21 @@ export async function fetchAssistantReply(
     }
   }
 
-  return { content: content || "No response received.", sources };
+  if (!content) throw new Error("No response received.");
+  return { content, sources };
 }
 
-export async function transcribeAudio(blob: Blob): Promise<string> {
+export async function transcribeAudio(blob: Blob, signal?: AbortSignal, context?: string): Promise<string> {
   const form = new FormData();
-  form.append("audio", blob, "recording.webm");
+  const extension = blob.type.includes("mp4") ? "m4a" : blob.type.includes("ogg") ? "ogg" : "webm";
+  form.append("audio", blob, `recording.${extension}`);
 
-  const response = await fetch(`${BACKEND_URL}/transcribe`, {
+  if (context) form.append("context", context.slice(0, 3000));
+  const route = context ? "/reader/dictate" : "/transcribe";
+  const response = await fetch(BACKEND_URL + route, {
     method: "POST",
     body: form,
+    signal,
   });
 
   if (!response.ok) {

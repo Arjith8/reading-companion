@@ -3,10 +3,12 @@
 import { useEffect, useState } from "react";
 import { ChevronDownIcon } from "@/components/ui/icons";
 import { loadProgress, saveProgress, buildProgressMap } from "@/lib/storage";
+import type { Book } from "@/lib/book";
 import type { ChapterStatus, Part } from "@/lib/types";
 
 const dotColor: Record<ChapterStatus, string> = {
   completed: "bg-emerald-500",
+  "quick-scan": "bg-sky-500",
   "in-progress": "bg-amber-500",
   "not-started": "bg-zinc-300 dark:bg-zinc-600",
 };
@@ -14,11 +16,13 @@ const dotColor: Record<ChapterStatus, string> = {
 const nextStatus: Record<ChapterStatus, ChapterStatus> = {
   "not-started": "in-progress",
   "in-progress": "completed",
+  "quick-scan": "completed",
   completed: "not-started",
 };
 
 const legend: { status: ChapterStatus; label: string }[] = [
   { status: "completed", label: "Completed" },
+  { status: "quick-scan", label: "Quick scan" },
   { status: "in-progress", label: "In progress" },
   { status: "not-started", label: "Not started" },
 ];
@@ -26,26 +30,24 @@ const legend: { status: ChapterStatus; label: string }[] = [
 const percent = (done: number, total: number) =>
   total === 0 ? 0 : Math.round((done / total) * 100);
 
-export default function ProgressPanel() {
+export default function ProgressPanel({ book }: { book: Book }) {
   const [parts, setParts] = useState<Part[]>([]);
 
   useEffect(() => {
-    // Progress is browser-local state and must be loaded after mount.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setParts(loadProgress());
-  }, []);
+    const refresh = () => setParts(loadProgress(book.id, book.parts));
+    refresh();
+    window.addEventListener("reading-progress", refresh);
+    return () => window.removeEventListener("reading-progress", refresh);
+  }, [book]);
 
   const cycleStatus = (chapterId: number) => {
-    setParts((prev) => {
-      const updated = prev.map((part) => ({
-        ...part,
-        chapters: part.chapters.map((ch) =>
-          ch.id === chapterId ? { ...ch, status: nextStatus[ch.status] } : ch
-        ),
-      }));
-      saveProgress(buildProgressMap(updated));
-      return updated;
-    });
+    const updated = parts.map((part) => ({
+      ...part,
+      chapters: part.chapters.map((ch) =>
+        ch.id === chapterId ? { ...ch, status: nextStatus[ch.status] } : ch
+      ),
+    }));
+    saveProgress(book.id, buildProgressMap(updated));
   };
 
   if (parts.length === 0) return null;

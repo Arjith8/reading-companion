@@ -5,6 +5,8 @@ export interface Message {
   role: Role;
   content: string;
   source?: string;
+  sources?: ChunkSource[];
+  scanQuestion?: string;
 }
 
 export interface Conversation {
@@ -14,9 +16,11 @@ export interface Conversation {
   messages: Message[];
 }
 
-export type ChapterStatus = "completed" | "in-progress" | "not-started";
+export type ChapterStatus = "completed" | "quick-scan" | "in-progress" | "not-started";
 
 export interface Chapter {
+  slug?: string;
+  text?: string;
   id: number;
   title: string;
   status: ChapterStatus;
@@ -29,6 +33,9 @@ export interface Part {
 }
 
 export interface ChunkSource {
+  page?: number;
+  word_start?: number;
+  word_end?: number;
   chapter_title: string;
   chapter_slug: string;
   chapter_num: number;
@@ -37,6 +44,19 @@ export interface ChunkSource {
 }
 
 export interface Reply {
+  needsPermission?: boolean;
   content: string;
   sources: ChunkSource[];
+}
+
+export type StudyMode = "quiz" | "revise";
+
+export interface StudyCard {
+  source?: ChunkSource;
+  chapter: number;
+  title: string;
+  question: string;
+  answer: string;
+  options: string[];
+  explanation: string;
 }

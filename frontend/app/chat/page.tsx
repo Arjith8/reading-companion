@@ -1,10 +1,5 @@
-import type { Metadata } from "next";
-import ChatShell from "@/components/chat/ChatShell";
-
-export const metadata: Metadata = {
-  title: "Chat · OSTEP Study Companion",
-};
+import { redirect } from "next/navigation";
 
 export default function ChatPage() {
-  return <ChatShell />;
+  redirect("/chat/ostep");
 }

@@ -1,30 +1,41 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useDefaultLayout } from "react-resizable-panels";
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
+import Reader from "@/components/reader/Reader";
 import Sidebar from "./Sidebar";
 import MessageList from "./MessageList";
 import Composer from "./Composer";
-import { MenuIcon } from "@/components/ui/icons";
+import { CloseIcon, MenuIcon } from "@/components/ui/icons";
 import { fetchAssistantReply } from "@/lib/api";
 import { newConversation } from "@/lib/utils";
-import { loadConversations, markChapterStatus, saveConversations } from "@/lib/storage";
-import { allChapters } from "@/lib/commands";
-import type { Chapter, Conversation, Message } from "@/lib/types";
+import { completedChapters, loadConversations, markChapterStatus, saveConversations } from "@/lib/storage";
+import type { Book } from "@/lib/book";
+import type { Chapter, Conversation, Message, ChunkSource } from "@/lib/types";
 
 const uid = () => Math.random().toString(36).slice(2, 10);
 
-export default function ChatShell() {
+export default function ChatShell({ book }: { book: Book }) {
+  const reader = useRef<{ jump: (source: ChunkSource) => void }>(null);
+  const [panel, setPanel] = useState<"chat" | "history" | null>(null);
+  const chatPane = useRef<HTMLElement>(null);
+  const allChapters = book.parts.flatMap((part) => part.chapters);
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeId, setActiveId] = useState<string>("");
   const [replying, setReplying] = useState(false);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const pendingReply = useRef<{ id: string; controller: AbortController } | null>(null);
   const [hydrated, setHydrated] = useState(false);
   // The chapter currently loaded for RAG focus (set by @load, cleared on @load with new chapter)
   const [focusChapter, setFocusChapter] = useState<Chapter | null>(null);
 
+  useEffect(() => {
+    chatPane.current?.focus({ preventScroll: true });
+  }, [panel]);
+
   // Load from localStorage once on mount
   useEffect(() => {
-    const stored = loadConversations();
+    const stored = loadConversations(book.id);
     if (stored.length > 0) {
       // Browser-only localStorage hydration happens after the initial render.
       // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -36,14 +47,15 @@ export default function ChatShell() {
       setActiveId(initial.id);
     }
     setHydrated(true);
-  }, []);
+    setPanel(null);
+  }, [book.id]);
 
   // Persist whenever conversations change (after hydration)
   useEffect(() => {
     if (hydrated) {
-      saveConversations(conversations);
+      saveConversations(book.id, conversations);
     }
-  }, [conversations, hydrated]);
+  }, [book.id, conversations, hydrated]);
 
   const active =
     conversations.find((c) => c.id === activeId) ?? conversations[0];
@@ -66,7 +78,7 @@ export default function ChatShell() {
       patch(active.id, (c) => ({ ...c, messages: [...c.messages, notice] }));
       return;
     }
-    markChapterStatus(focusChapter.id, "completed");
+    markChapterStatus(book.id, focusChapter.id, "completed");
     const notice: Message = {
       id: uid(),
       role: "assistant",
@@ -78,8 +90,13 @@ export default function ChatShell() {
 
   // ── send (normal messages + @load) ──────────────────────────────────────────
 
-  const send = async (text: string, focusChapterId?: number) => {
-    if (replying || !active) return;
+  const send = async (
+    text: string,
+    focusChapterId?: number,
+    passage?: { page: number; text: string; from: number; to: number },
+    approvedId?: string,
+  ) => {
+    if (replying || !active || pendingReply.current) return;
 
     // Handle @load command
     if (text.startsWith("@load ")) {
@@ -92,7 +109,7 @@ export default function ChatShell() {
         id: uid(),
         role: "assistant",
         content: chapter
-          ? `Loaded Ch. ${chapter.id} · ${chapter.title}. Replies will now be focused on this chapter. Use @complete when you're done with it.`
+          ? `Loaded Ch. ${chapter.id} · ${chapter.title}. Chat searches this chapter once it is completed. Use @complete when you're done with it.`
           : "Chapter not found.",
         source: "Commands",
       };
@@ -106,26 +123,35 @@ export default function ChatShell() {
     }
 
     const targetId = active.id;
-    const userMessage: Message = { id: uid(), role: "user", content: text };
-    patch(targetId, (c) => ({
-      ...c,
-      title: c.messages.length === 0 ? text.slice(0, 48) : c.title,
-      meta: "Just now",
-      messages: [...c.messages, userMessage],
-    }));
+    if (!approvedId) {
+      const userMessage: Message = { id: uid(), role: "user", content: text };
+      patch(targetId, (c) => ({
+        ...c,
+        title: c.messages.length === 0 ? text.slice(0, 48) : c.title,
+        meta: "Just now",
+        messages: [...c.messages, userMessage],
+      }));
+    }
+    const controller = new AbortController();
+    pendingReply.current = { id: targetId, controller };
     setReplying(true);
 
-    // Add a placeholder assistant message we'll stream into
-    const assistantId = uid();
+    // A one-question approval replaces its prompt without repeating the user message.
+    const assistantId = approvedId ?? uid();
+    const placeholder: Message = { id: assistantId, role: "assistant", content: "" };
     patch(targetId, (c) => ({
       ...c,
-      messages: [...c.messages, { id: assistantId, role: "assistant", content: "", source: "OSTEP" }],
+      messages: approvedId
+        ? c.messages.map((m) => m.id === approvedId ? placeholder : m)
+        : [...c.messages, placeholder],
     }));
 
     try {
-      await fetchAssistantReply(
+      const reply = await fetchAssistantReply(
+        book,
         text,
         focusChapterId ?? focusChapter?.id,
+        passage,
         // onToken — append each token to the placeholder message
         (token) => {
           patch(targetId, (c) => ({
@@ -135,23 +161,37 @@ export default function ChatShell() {
             ),
           }));
         },
-        // onSources — update the source badge once metadata arrives
         (sources) => {
-          const topSource = sources[0];
-          if (topSource) {
-            const label = topSource.section
-              ? `Ch. ${topSource.chapter_num} · ${topSource.section}`
-              : `Ch. ${topSource.chapter_num} · ${topSource.chapter_title}`;
-            patch(targetId, (c) => ({
-              ...c,
-              messages: c.messages.map((m) =>
-                m.id === assistantId ? { ...m, source: label } : m
-              ),
-            }));
-          }
+          if (!sources.length) return;
+          patch(targetId, (c) => ({
+            ...c,
+            messages: c.messages.map((m) => m.id === assistantId ? {
+              ...m, sources, source: approvedId ? "Whole book" : undefined,
+            } : m),
+          }));
         },
+        controller.signal,
+        Boolean(approvedId),
       );
+      if (reply.needsPermission) {
+        const hasHistory = completedChapters(book).length > 0;
+        const reason = passage
+          ? "That passage doesn’t give me enough information."
+          : hasHistory
+            ? "I couldn’t find enough information in your completed chapters."
+            : "You haven’t completed any chapters yet.";
+        patch(targetId, (c) => ({
+          ...c,
+          messages: c.messages.map((m) => m.id === assistantId ? {
+            ...m,
+            content: reason + " Search the whole book for this question? That may include chapters you haven’t read.",
+            source: undefined, sources: undefined,
+            scanQuestion: text,
+          } : m),
+        }));
+      }
     } catch {
+      if (controller.signal.aborted) return;
       patch(targetId, (c) => ({
         ...c,
         messages: c.messages.map((m) =>
@@ -162,71 +202,184 @@ export default function ChatShell() {
       }));
     }
 
-    setReplying(false);
+    if (pendingReply.current?.controller === controller) {
+      pendingReply.current = null;
+      setReplying(false);
+    }
+  };
+
+  const deleteChat = (id: string) => {
+    const index = conversations.findIndex((conversation) => conversation.id === id);
+    if (index === -1) return;
+
+    if (pendingReply.current?.id === id) {
+      pendingReply.current.controller.abort();
+      pendingReply.current = null;
+      setReplying(false);
+    }
+
+    const remaining = conversations.filter((conversation) => conversation.id !== id);
+    if (!remaining.length) remaining.push(newConversation());
+    setConversations(remaining);
+    if (id === activeId) {
+      setActiveId((remaining[index] ?? remaining[index - 1]).id);
+      setFocusChapter(null);
+    }
   };
 
   const startNew = () => {
     const conversation = newConversation();
     setConversations((prev) => [conversation, ...prev]);
     setActiveId(conversation.id);
-    setSidebarOpen(false);
+    setPanel("chat");
   };
 
   const select = (id: string) => {
     setActiveId(id);
-    setSidebarOpen(false);
+    setPanel("chat");
   };
 
   if (!hydrated) return null;
 
   return (
-    <div className="flex h-dvh overflow-hidden bg-zinc-50 font-sans text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
-      {sidebarOpen && (
-        <div
-          className="fixed inset-0 z-30 bg-zinc-950/40 md:hidden"
-          onClick={() => setSidebarOpen(false)}
-        />
-      )}
-      <div
-        className={`fixed inset-y-0 left-0 z-40 w-72 transform border-r border-zinc-200 bg-white transition-transform dark:border-zinc-800 dark:bg-zinc-900 md:static md:z-auto md:translate-x-0 ${
-          sidebarOpen ? "translate-x-0" : "-translate-x-full"
-        }`}
-      >
-        <Sidebar
-          conversations={conversations}
-          activeId={active?.id ?? ""}
-          onSelect={select}
-          onNew={startNew}
-        />
-      </div>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center gap-3 border-b border-zinc-200 bg-white px-4 py-3 dark:border-zinc-800 dark:bg-zinc-900 md:px-6">
-          <button
-            onClick={() => setSidebarOpen(true)}
-            aria-label="Open sidebar"
-            className="rounded-lg p-2 text-zinc-500 transition-colors hover:bg-zinc-100 md:hidden dark:hover:bg-zinc-800"
-          >
-            <MenuIcon className="h-5 w-5" />
-          </button>
-          <div className="min-w-0">
-            <h1 className="truncate text-sm font-semibold">{active?.title ?? "Chat"}</h1>
-            <p className="truncate text-xs text-zinc-500">
-              Study companion for Operating Systems: Three Easy Pieces
-            </p>
+    <ReaderLayout reader={
+      <Reader
+        ref={reader}
+        book={book}
+        chatOpen={panel !== null}
+        onChat={() => setPanel(panel ? null : "chat")}
+        replying={replying}
+        onAsk={(ch, page, text, from, to) => {
+          setPanel("chat");
+          send(`Explain this passage from Ch. ${ch.id}, page ${page}: “${text.slice(0, 1800)}”`, ch.id, { page, text, from, to });
+        }}
+      />
+    }>
+      {panel && (
+        <aside
+          id="reader-chat"
+          ref={chatPane}
+          tabIndex={-1}
+          aria-label="Book chat"
+          className="flex h-full min-w-0 flex-col wrap-anywhere outline-none"
+          onKeyDown={(event) => {
+            if (event.key === "Escape" && !event.defaultPrevented) {
+              setPanel(panel === "history" ? "chat" : null);
+            }
+          }}
+        >
+          <header className="flex h-12 shrink-0 items-center gap-2 border-b border-zinc-200 bg-white px-3 md:h-14 dark:border-zinc-800 dark:bg-zinc-900">
+            <button
+              onClick={() => setPanel(panel === "history" ? "chat" : "history")}
+              aria-label={panel === "history" ? "Back to chat" : "Open sidebar"}
+              aria-expanded={panel === "history"}
+              className="rounded-lg p-2 text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+            >
+              <MenuIcon className="size-5" />
+            </button>
+            <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">
+              {panel === "history" ? "History and progress" : focusChapter?.title ?? active?.title ?? "Chat"}
+            </h2>
+            <button
+              type="button"
+              aria-label="Close chat"
+              onClick={() => setPanel(null)}
+              className="rounded-lg p-2 text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+            >
+              <CloseIcon className="size-5" />
+            </button>
+          </header>
+          {panel === "history" && (
+            <div className="min-h-0 flex-1 bg-white dark:bg-zinc-900">
+              <Sidebar
+                book={book}
+                conversations={conversations}
+                activeId={active?.id ?? ""}
+                onSelect={select}
+                onNew={startNew}
+                onDelete={deleteChat}
+              />
+            </div>
+          )}
+          <div className={panel === "history" ? "hidden" : "flex min-h-0 flex-1 flex-col"}>
+            <MessageList
+              onSource={(source) => {
+                reader.current?.jump(source);
+                if (window.matchMedia("(max-width: 767px)").matches) setPanel(null);
+              }}
+              book={book}
+              messages={active?.messages ?? []}
+              replying={replying}
+              onSuggest={send}
+              onPermission={(message, approved) => {
+                if (!message.scanQuestion || replying) return;
+                if (approved) {
+                  send(message.scanQuestion, undefined, undefined, message.id);
+                } else {
+                  patch(active.id, (c) => ({
+                    ...c,
+                    messages: c.messages.map((m) => m.id === message.id
+                      ? { ...m, content: "I’ll stick to your completed chapters.", scanQuestion: undefined }
+                      : m),
+                  }));
+                }
+              }}
+            />
+            <Composer
+              active={panel === "chat"}
+              bookTitle={book.title}
+              allChapters={allChapters}
+              onSend={send}
+              onComplete={handleComplete}
+              disabled={replying}
+              focusChapter={focusChapter}
+            />
           </div>
-        </header>
-        <MessageList
-          messages={active?.messages ?? []}
-          replying={replying}
-          onSuggest={send}
-        />
-        <Composer
-          onSend={send}
-          onComplete={handleComplete}
-          disabled={replying}
-          focusChapter={focusChapter}
-        />
-      </div>
-    </div>
+        </aside>
+      )}
+    </ReaderLayout>
+  );
+}
+
+function ReaderLayout({ reader, children }: { reader: ReactNode; children: ReactNode }) {
+  const [wide, setWide] = useState(() => window.matchMedia("(min-width: 48rem)").matches);
+  useEffect(() => {
+    const media = window.matchMedia("(min-width: 48rem)");
+    const update = () => setWide(media.matches);
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+
+  const orientation = wide ? "horizontal" : "vertical";
+  const { defaultLayout, onLayoutChanged } = useDefaultLayout({
+    id: `reader-${orientation}`,
+    onlySaveAfterUserInteractions: true,
+  });
+
+  return (
+    <ResizablePanelGroup
+      orientation={orientation}
+      defaultLayout={children ? defaultLayout : undefined}
+      onLayoutChanged={onLayoutChanged}
+      style={{ height: "100dvh" }}
+      className="bg-zinc-50 font-sans text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100"
+    >
+      <ResizablePanel id="pdf" minSize={wide ? "22rem" : "30%"} className="flex">
+        {reader}
+      </ResizablePanel>
+      {children && (
+        <>
+          <ResizableHandle withHandle aria-label="Resize chat" />
+          <ResizablePanel
+            id={wide ? "chat-side" : "chat-bottom"}
+            defaultSize={wide ? "40%" : "50%"}
+            minSize={wide ? "19rem" : "35%"}
+            maxSize="65%"
+          >
+            {children}
+          </ResizablePanel>
+        </>
+      )}
+    </ResizablePanelGroup>
   );
 }

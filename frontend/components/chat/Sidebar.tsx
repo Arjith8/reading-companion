@@ -5,19 +5,23 @@ import Link from "next/link";
 import HistoryList from "./HistoryList";
 import ProgressPanel from "./ProgressPanel";
 import {
+  ArrowRightIcon,
   BookOpenIcon,
-  ChevronDownIcon,
   ClockIcon,
   ListChecksIcon,
   PlusIcon,
 } from "@/components/ui/icons";
 import type { Conversation } from "@/lib/types";
 
+import type { Book } from "@/lib/book";
+
 interface Props {
+  book: Book;
   conversations: Conversation[];
   activeId: string;
   onSelect: (id: string) => void;
   onNew: () => void;
+  onDelete: (id: string) => void;
 }
 
 const tabs = [
@@ -27,7 +31,7 @@ const tabs = [
 
 type Tab = (typeof tabs)[number]["id"];
 
-export default function Sidebar({ conversations, activeId, onSelect, onNew }: Props) {
+export default function Sidebar({ book, conversations, activeId, onSelect, onNew, onDelete }: Props) {
   const [tab, setTab] = useState<Tab>("history");
 
   return (
@@ -37,8 +41,8 @@ export default function Sidebar({ conversations, activeId, onSelect, onNew }: Pr
           <BookOpenIcon className="h-4.5 w-4.5" />
         </span>
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold">OSTEP Companion</p>
-          <p className="truncate text-xs text-zinc-500">Study with Three Easy Pieces</p>
+          <p className="truncate text-sm font-semibold">{book.title}</p>
+          <p className="truncate text-xs text-zinc-500">{book.author || book.description}</p>
         </div>
       </div>
       <div className="px-4">
@@ -68,18 +72,18 @@ export default function Sidebar({ conversations, activeId, onSelect, onNew }: Pr
       </div>
       <div className="mt-3 min-h-0 flex-1 overflow-y-auto px-3 pb-4">
         {tab === "history" ? (
-          <HistoryList conversations={conversations} activeId={activeId} onSelect={onSelect} />
+          <HistoryList conversations={conversations} activeId={activeId} onSelect={onSelect} onDelete={onDelete} />
         ) : (
-          <ProgressPanel />
+          <ProgressPanel book={book} />
         )}
       </div>
       <div className="border-t border-zinc-200 p-3 dark:border-zinc-800">
         <Link
-          href="/"
-          className="flex items-center justify-between rounded-lg px-2.5 py-2 text-sm text-zinc-600 transition-colors hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
+          href="/books"
+          className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
         >
-          About the book
-          <ChevronDownIcon className="h-4 w-4 -rotate-90" />
+          <ArrowRightIcon className="h-4 w-4 rotate-180" />
+          Back to your books
         </Link>
       </div>
     </div>

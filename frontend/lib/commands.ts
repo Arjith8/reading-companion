@@ -1,4 +1,3 @@
-import { parts } from "./chapters";
 import type { Chapter } from "./types";
 
 // ── Command registry ──────────────────────────────────────────────────────────
@@ -12,7 +11,7 @@ export interface CommandDef {
 
 export const COMMANDS: CommandDef[] = [
   { name: "complete", description: "Mark the loaded chapter as completed" },
-  { name: "load",     description: "Load a chapter into focus for RAG search" },
+  { name: "load",     description: "Focus questions on a chapter" },
 ];
 
 // ── Parsing helpers ───────────────────────────────────────────────────────────
@@ -50,14 +49,12 @@ export function isLoadArgPhase(draft: string): boolean {
 
 // ── Chapter search for @load ──────────────────────────────────────────────────
 
-export const allChapters: Chapter[] = parts.flatMap((p) => p.chapters);
-
 /**
  * Finds chapters matching `query` (case-insensitive).
  * Matches by: chapter number prefix, or title substring.
  * Returns them in book order.
  */
-export function searchChapters(query: string): Chapter[] {
+export function searchChapters(allChapters: Chapter[], query: string): Chapter[] {
   if (!query) return allChapters;
   const q = query.toLowerCase().trim();
   return allChapters.filter((ch) => {

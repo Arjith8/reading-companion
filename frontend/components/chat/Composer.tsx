@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { MicIcon, SendIcon } from "@/components/ui/icons";
+import { useDictation } from "./useDictation";
 import {
   COMMANDS,
-  allChapters,
   isLoadArgPhase,
   loadArg,
   matchCommand,
@@ -14,23 +14,32 @@ import {
 import type { Chapter } from "@/lib/types";
 
 interface Props {
+  active: boolean;
+  bookTitle: string;
+  allChapters: Chapter[];
   onSend: (text: string, focusChapterId?: number) => void;
   onComplete: () => void;
   disabled: boolean;
   focusChapter: Chapter | null;
 }
 
-export default function Composer({ onSend, onComplete, disabled, focusChapter }: Props) {
+export default function Composer({ active, bookTitle, allChapters, onSend, onComplete, disabled, focusChapter }: Props) {
   // What the user has actually typed — never touched by system navigation.
   const [userDraft, setUserDraft] = useState("");
   // System-injected preview for @load: the chapter title the user is hovering
   // over. When set, the textarea displays "@load <preview>" instead of
   // userDraft, but userDraft is preserved so the user can keep filtering.
   const [preview, setPreview] = useState<string | null>(null);
-  const [listening, setListening] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
+  const voice = useDictation(active, (text) => {
+    setPreview(null);
+    setUserDraft((draft) => [draft.trimEnd(), text].filter(Boolean).join(" "));
+    textareaRef.current?.focus({ preventScroll: true });
+  });
+  const listening = voice.phase === "recording";
+  const voiceBusy = voice.phase !== "idle";
 
   // The value actually shown in the textarea
   const visibleDraft = preview !== null ? `@load ${preview}` : userDraft;
@@ -47,7 +56,7 @@ export default function Composer({ onSend, onComplete, disabled, focusChapter }:
       : [];
 
   const chapterQuery = inLoadArg ? loadArg(userDraft) : "";
-  const chapterMatches: Chapter[] = inLoadArg ? searchChapters(chapterQuery) : [];
+  const chapterMatches: Chapter[] = inLoadArg ? searchChapters(allChapters, chapterQuery) : [];
 
   const showCommandMenu = commandSuggestions.length > 0;
   const showChapterMenu = inLoadArg && chapterMatches.length > 0;
@@ -86,7 +95,7 @@ export default function Composer({ onSend, onComplete, disabled, focusChapter }:
 
   const submit = () => {
     const text = userDraft.trim();
-    if (!text || disabled) return;
+    if (!text || disabled || voiceBusy) return;
 
     if (activeCommand === "complete") {
       onComplete();
@@ -239,10 +248,10 @@ export default function Composer({ onSend, onComplete, disabled, focusChapter }:
     ? "Listening — tap the mic when you are done"
     : focusChapter
     ? `Focused on Ch. ${focusChapter.id} · ${focusChapter.title} — ask anything`
-    : "Ask anything, or type @ for commands";
+    : `Ask about ${bookTitle}`;
 
   return (
-    <div className="border-t border-zinc-200 bg-zinc-50 px-4 py-4 dark:border-zinc-800 dark:bg-zinc-950 md:px-6">
+    <div className="max-h-[65%] shrink-0 overflow-y-auto overscroll-contain border-t border-zinc-200 bg-zinc-50 px-3 py-2 md:px-4 md:py-3 dark:border-zinc-800 dark:bg-zinc-950">
       <div className="mx-auto w-full max-w-3xl">
 
         {/* Focus chip */}
@@ -360,11 +369,12 @@ export default function Composer({ onSend, onComplete, disabled, focusChapter }:
             <textarea
               ref={textareaRef}
               value={visibleDraft}
+              readOnly={voiceBusy}
               onChange={handleChange}
               onKeyDown={handleKeyDown}
-              rows={2}
+              rows={1}
               placeholder={placeholder}
-              className={`w-full resize-none bg-transparent text-sm leading-6 outline-none placeholder:text-zinc-400 ${
+              className={`block max-h-32 min-h-6 w-full resize-none [field-sizing:content] bg-transparent text-sm leading-6 outline-none placeholder:text-zinc-400 ${
                 preview !== null ? "text-zinc-400 dark:text-zinc-500" : ""
               }`}
             />
@@ -372,7 +382,8 @@ export default function Composer({ onSend, onComplete, disabled, focusChapter }:
           <div className="flex items-center justify-between px-1 pt-1">
             <div className="flex items-center gap-2">
               <button
-                onClick={() => setListening((p) => !p)}
+                onClick={voice.toggle}
+                disabled={voiceBusy && !listening}
                 aria-label={listening ? "Stop listening" : "Start voice input"}
                 className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors ${
                   listening
@@ -382,9 +393,12 @@ export default function Composer({ onSend, onComplete, disabled, focusChapter }:
               >
                 <MicIcon className="h-4 w-4" />
               </button>
-              {listening && (
-                <span className="text-xs font-medium text-red-500">Listening…</span>
+              {voiceBusy && (
+                <span role="status" className="text-xs font-medium text-zinc-500">
+                  {listening ? "Listening…" : voice.phase === "requesting" ? "Opening mic…" : "Transcribing…"}
+                </span>
               )}
+              {voice.error && <span role="alert" className="text-xs text-red-500">{voice.error}</span>}
               {preview !== null && (
                 <span className="text-xs text-zinc-400">
                   previewing — keep typing to filter, Enter/Space to load
@@ -393,7 +407,7 @@ export default function Composer({ onSend, onComplete, disabled, focusChapter }:
             </div>
             <button
               onClick={submit}
-              disabled={disabled || !userDraft.trim()}
+              disabled={disabled || voiceBusy || !userDraft.trim()}
               aria-label="Send message"
               className="flex h-9 w-9 items-center justify-center rounded-full bg-zinc-900 text-white transition-colors hover:bg-zinc-700 disabled:opacity-30 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
             >
@@ -402,8 +416,8 @@ export default function Composer({ onSend, onComplete, disabled, focusChapter }:
           </div>
         </div>
 
-        <p className="mt-2 text-center text-[11px] text-zinc-400">
-          Replies are matched to book sections based on your question.
+        <p className="mt-2 hidden text-center text-[11px] text-zinc-400 md:block">
+          Type @ to focus on a chapter or mark it complete.
         </p>
       </div>
     </div>
