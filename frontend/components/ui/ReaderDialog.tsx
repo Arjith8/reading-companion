@@ -8,6 +8,7 @@ const labels = {
   note: "In the margins",
   translate: "Language desk",
   review: "From your notes",
+  progress: "Reading progress",
   scan: "Document AI",
   quiz: "Quick quiz",
   revise: "Memory check",

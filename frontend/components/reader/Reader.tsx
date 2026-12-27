@@ -8,7 +8,7 @@ import { lastPosition, readingData, saveReading, type Highlight, type Position }
 import { ArrowRightIcon } from "@/components/ui/icons";
 import { useReadingTracker } from "./useReadingTracker";
 import ReadingRail from "./ReadingRail";
-import { PAGE_GAP } from "@/lib/readerProgress";
+import { PAGE_GAP, readingCoverage } from "@/lib/readerProgress";
 import { selectionActions } from "@/lib/pdfText";
 import type { Chapter, ChunkSource } from "@/lib/types";
 import PdfPage from "./PdfPage";
@@ -42,6 +42,7 @@ export default function Reader({ ref, book, onAsk, replying, onChat, chatOpen }:
   const [preview, setPreview] = useState<{ source: ChunkSource; back: Position }>();
   const [lab, setLab] = useState(false);
   const [reviewing, setReviewing] = useState(false);
+  const [showProgress, setShowProgress] = useState(false);
   const notes = marks.filter((mark) => mark.note?.trim());
   const [showMarks, setShowMarks] = useState(false);
   const [warning, setWarning] = useState("");
@@ -72,10 +73,11 @@ export default function Reader({ ref, book, onAsk, replying, onChat, chatOpen }:
     setPreview(undefined);
   }
 
-  function go(id: number, page = 1) {
+  function go(id: number, page = 1, offset = 0) {
     const { marker, zoom } = lastPosition(book);
     setPreview(undefined);
-    setStart({ chapter: id, page, offset: 0, marker, zoom });
+    setStart({ chapter: id, page, offset, marker, zoom });
+    setShowProgress(false);
     setShowMarks(false);
   }
 
@@ -207,8 +209,14 @@ export default function Reader({ ref, book, onAsk, replying, onChat, chatOpen }:
         replying={replying}
         next={chapters[chapters.indexOf(chapter) + 1]}
         go={go}
+        showProgress={showProgress}
+        setShowProgress={setShowProgress}
       />
-      <QuickActions onReview={notes.length ? reviewNotes : undefined} onSource={jump} book={book} chatOpen={chatOpen} onChat={onChat} />
+      <QuickActions onReview={notes.length ? reviewNotes : undefined} onSource={jump} book={book} chatOpen={chatOpen} onChat={onChat}
+        onRevisit={(id) => {
+          if (preview || chapter.id !== id) go(id);
+          setShowProgress(true);
+        }} />
     </main>
   );
 }
@@ -270,10 +278,42 @@ interface ViewProps {
   ask: (page: number, text: string, from: number, to: number) => void;
   replying: boolean;
   next?: Chapter;
-  go: (chapter: number) => void;
+  go: (chapter: number, page?: number, offset?: number) => void;
+  showProgress: boolean;
+  setShowProgress: (open: boolean) => void;
 }
 
-function ChapterView({ book, chapter, start, url, marks, highlight, activePosition, citation, note, ask, replying, next, go, controls }: ViewProps) {
+function ReadingReview({ book, chapter, count, go, close }: Pick<ViewProps, "book" | "chapter" | "go"> & {
+  count: number;
+  close: () => void;
+}) {
+  const dwell = readingData<number[]>(book, `pace:${chapter.id}`, []);
+  const { covered, required, skipped, revisit, complete } = readingCoverage(dwell, count);
+  return (
+    <Panel kind="progress" title={`Ch. ${chapter.id} · ${chapter.title}`} close={close}>
+      <p className="leading-6">A quick scan means you reached the end. For read credit, spend time on at least half of every page and 75% of the chapter overall.</p>
+      <p className="mt-3 font-medium">
+        {complete ? "You’ve covered enough of the chapter for read credit." : skipped
+          ? `${skipped} ${skipped === 1 ? "page needs" : "pages need"} more reading time to reach halfway.`
+          : `Every page is at least halfway read. Read ${required - covered} more sections to reach 75%.`}
+      </p>
+      {!!revisit.length && (
+        <>
+          <p className="mt-2 text-sm">Each page has ten sections. Choose a page to jump to its first missed section. Reading time counts while the page is visible and active.</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {revisit.sort((a, b) => a.read - b.read).map(({ page, read, offset }) => (
+              <button className={button} key={page} onClick={() => go(chapter.id, page, offset)}>
+                Page {page} · {read}/10 read
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+    </Panel>
+  );
+}
+
+function ChapterView({ book, chapter, start, url, marks, highlight, activePosition, citation, note, ask, replying, next, go, controls, showProgress, setShowProgress }: ViewProps) {
   const [translation, setTranslation] = useState<{ page: number; range?: Highlight }[]>();
   const readingScroll = useRef({ top: 0, left: 0 });
   function openTranslation(entries: { page: number; range?: Highlight }[]) {
@@ -375,11 +415,11 @@ function ChapterView({ book, chapter, start, url, marks, highlight, activePositi
             </div>
           </>
         )}
-        {location.end && (
-          <span role="status" className="shrink-0 text-xs">
-            {status === "completed" ? "Read" : "Quick scan"}
-          </span>
+        {!citation && status === "quick-scan" && (
+          <button className={action + " shrink-0 text-teal-800 underline dark:text-teal-200"}
+            aria-haspopup="dialog" onClick={() => setShowProgress(true)}>Quick scan</button>
         )}
+        {status === "completed" && <span role="status" className="shrink-0 text-xs">Read</span>}
         <button
           aria-label="Next chapter"
           title={nextLabel}
@@ -390,6 +430,9 @@ function ChapterView({ book, chapter, start, url, marks, highlight, activePositi
           <span className="text-xl leading-none" aria-hidden="true">›</span>
         </button>
       </header>
+      {showProgress && info && (
+        <ReadingReview book={book} chapter={chapter} count={info.pages} go={go} close={() => setShowProgress(false)} />
+      )}
       {warning && <p role="alert" className="p-2 text-xs">Couldn’t save your reading position in this browser.</p>}
       {failed ? (
         <div className="m-auto p-6 text-center text-sm" role="alert">

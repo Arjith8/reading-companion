@@ -1,12 +1,30 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  PAGE_GAP, geometry, locate, resume, creditReading, sustainedReading,
+  PAGE_GAP, geometry, locate, resume, creditReading, sustainedReading, readingCoverage,
 } from "./readerProgress.ts";
 
 const stride = 1000 + PAGE_GAP;
 const layout = geometry(800, 4 * stride - PAGE_GAP, stride, 0.36);
 const loaded = new Set([1, 2, 3, 4]);
+
+test("review points to skipped pages first, then the least-read pages until practice unlocks", () => {
+  const time = Array(40).fill(4);
+  time.fill(0, 10, 20);
+  assert.deepEqual(readingCoverage(time, 4).revisit, [{ page: 2, read: 0, offset: 0.05 }]);
+  time.fill(4, 10, 15);
+  time.fill(0, 26, 30);
+  time.fill(0, 38);
+  const partial = readingCoverage(time, 4);
+  assert.equal(partial.covered, 29);
+  assert.equal(partial.required, 30);
+  assert.equal(partial.skipped, 0);
+  assert.equal(partial.revisit[0].offset, 0.55);
+  assert.deepEqual(partial.revisit.map(item => item.page), [2, 3, 4]);
+  time[15] = 4;
+  assert.equal(sustainedReading(time, 4), true);
+  assert.deepEqual(readingCoverage(time, 4).revisit, []);
+});
 
 test("the final viewport pins before the next chapter unlocks", () => {
   const atPin = locate(layout, layout.pin, 4);

@@ -69,14 +69,30 @@ export function creditReading(
   }
 }
 
-export function sustainedReading(dwell: number[], count: number) {
-  const bands = count * bandsPerPage;
-  const covered = dwell.filter((time) => time >= secondsPerBand).length;
-  if (covered < bands * 0.75) return false;
+export function readingCoverage(dwell: number[], count: number) {
+  let covered = 0;
+  const gaps = [];
   for (let page = 0; page < count; page++) {
     const start = page * bandsPerPage;
-    const read = dwell.slice(start, start + bandsPerPage).filter((time) => time >= secondsPerBand);
-    if (read.length < bandsPerPage / 2) return false;
+    let read = 0;
+    let first = -1;
+    for (let band = 0; band < bandsPerPage; band++) {
+      if (dwell[start + band] >= secondsPerBand) read++;
+      else if (first === -1) first = band;
+    }
+    covered += read;
+    if (first !== -1) {
+      gaps.push({ page: page + 1, read, offset: (first + 0.5) / bandsPerPage });
+    }
   }
-  return true;
+  const required = Math.ceil(count * bandsPerPage * 0.75);
+  const skipped = gaps.filter(({ read }) => read < bandsPerPage / 2);
+  // Prioritize skipped pages, then offer the least-read sections for overall coverage.
+  const complete = count > 0 && !skipped.length && covered >= required;
+  const revisit = complete ? [] : skipped.length ? skipped : gaps;
+  return { complete, revisit, covered, required, skipped: skipped.length };
+}
+
+export function sustainedReading(dwell: number[], count: number) {
+  return readingCoverage(dwell, count).complete;
 }

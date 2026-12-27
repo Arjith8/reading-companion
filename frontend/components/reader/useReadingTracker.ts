@@ -41,7 +41,9 @@ export function useReadingTracker(book: Book, start: Position, count: number | u
     let layout: ReturnType<typeof geometry>;
     let measuredWidth = 0;
     let resizeFrame = 0;
-    let reachedEnd = false;
+    // Returning to a missed page after a scan still counts as having reached the end.
+    let reachedEnd = loadProgress(book.id, book.parts).flatMap((part) => part.chapters)
+      .some((item) => item.id === chapter && item.status === "quick-scan");
     let lastWrite = 0;
     let read = sustainedReading(dwell, pageCount);
 

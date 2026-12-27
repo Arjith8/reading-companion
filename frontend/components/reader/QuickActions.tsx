@@ -6,8 +6,12 @@ import { useEffect, useRef, useState } from "react";
 import { BookOpenIcon, ChatIcon, ListChecksIcon } from "@/components/ui/icons";
 import { BACKEND_URL } from "@/lib/api";
 import type { Book } from "@/lib/book";
-import { completedChapters } from "@/lib/storage";
-import type { ChunkSource, StudyCard, StudyMode } from "@/lib/types";
+import { completedChapters, loadProgress } from "@/lib/storage";
+import type { Chapter, ChunkSource, StudyCard, StudyMode } from "@/lib/types";
+
+function isLesson(ch: Chapter) {
+  return ch.slug && ch.slug !== "intro" && !/(^|[-_])(dialogue|preface|contents|foreword|toc|appendix|dedication|glossary|index|prologue)([-_]|$)/i.test(ch.slug);
+}
 
 const actions = [
   { id: "quiz", Icon: ListChecksIcon, label: "Quiz", hint: "Test recent chapters" },
@@ -17,6 +21,7 @@ const actions = [
 
 interface PracticeProps {
   book: Book;
+  onRevisit: (chapter: number) => void;
   onSource: (source: ChunkSource) => void;
   onReview?: () => void;
 }
@@ -26,7 +31,7 @@ interface QuickActionProps extends PracticeProps {
   onChat: () => void;
 }
 
-export default function QuickActions({ book, chatOpen, onChat, onSource, onReview }: QuickActionProps) {
+export default function QuickActions({ book, chatOpen, onChat, onSource, onReview, onRevisit }: QuickActionProps) {
   const [mode, setMode] = useState<StudyMode>();
   const trigger = useRef<HTMLButtonElement>(null);
 
@@ -64,7 +69,7 @@ export default function QuickActions({ book, chatOpen, onChat, onSource, onRevie
         </button>
       ))}
       {mode && (
-        <StudySession onReview={onReview} onSource={onSource} book={book} mode={mode} onClose={() => {
+        <StudySession onRevisit={onRevisit} onReview={onReview} onSource={onSource} book={book} mode={mode} onClose={() => {
           setMode(undefined);
           trigger.current?.focus();
         }} />
@@ -78,10 +83,11 @@ interface StudyProps extends PracticeProps {
   onClose: () => void;
 }
 
-function StudySession({ book, mode, onClose, onSource, onReview }: StudyProps) {
+function StudySession({ book, mode, onClose, onSource, onReview, onRevisit }: StudyProps) {
   const [cards, setCards] = useState<StudyCard[]>([]);
   const [error, setError] = useState("");
-  const [locked, setLocked] = useState(false);
+  const [scans, setScans] = useState<Chapter[]>();
+  const locked = scans !== undefined;
   const [index, setIndex] = useState(0);
   const [choice, setChoice] = useState<string>();
   const [score, setScore] = useState(0);
@@ -93,10 +99,11 @@ function StudySession({ book, mode, onClose, onSource, onReview }: StudyProps) {
     const controller = new AbortController();
     async function prepare() {
       const completed = completedChapters(book)
-        .filter((ch) => ch.slug && ch.slug !== "intro" && !/(^|[-_])(dialogue|preface|contents|foreword|toc|appendix|dedication|glossary|index|prologue)([-_]|$)/i.test(ch.slug))
+        .filter(isLesson)
         .map(({ slug, finished_at }) => ({ slug, finished_at }));
       if (!completed.length) {
-        setLocked(true);
+        setScans(loadProgress(book.id, book.parts).flatMap(part => part.chapters)
+          .filter(ch => isLesson(ch) && ch.status === "quick-scan"));
         return;
       }
       const response = await fetch(`${BACKEND_URL}/study`, {
@@ -135,7 +142,18 @@ function StudySession({ book, mode, onClose, onSource, onReview }: StudyProps) {
         {locked ? (
           <>
             <p className="mb-2 text-lg font-semibold tracking-tight">One chapter away</p>
-            <p className="leading-6">Finish a main chapter to unlock {quiz ? "your first quiz" : "revision cards"}. Quick scans and introductory pages don’t count.</p>
+            <p className="leading-6">Finish a main chapter to unlock {quiz ? "your first quiz" : "revision cards"}. Read at least half of each page and 75% of the chapter overall. Introductions and dialogues don’t count.</p>
+            {scans.length > 0 && (
+              <div className="mt-4 space-y-2">
+                <p>You reached the end of a chapter, but some pages need more reading time. Pick a quick scan to find them.</p>
+                {scans.map(ch => (
+                  <button key={ch.id} className={primary + " block text-left"} onClick={() => {
+                    onClose();
+                    onRevisit(ch.id);
+                  }}>Revisit Ch. {ch.id} · {ch.title}</button>
+                ))}
+              </div>
+            )}
             {onReview ? (
               <button className={primary + " mt-5"} onClick={() => {
                 onClose();
