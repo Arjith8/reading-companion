@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 DATASET = Path(__file__).with_name("ostep.jsonl")
+STRESS = DATASET.with_name("stress.jsonl")
 CORPUS_SHA256 = "37edb5cec5e353af191da237d9828d61dfadf8e381561c5508b00dac829d36b8"
 K = 5
 
@@ -27,8 +28,12 @@ class Case:
         )
 
     @property
+    def visible_evidence(self) -> list[list[str]]:
+        return [[key for key in group if self.permits(key)] for group in self.evidence]
+
+    @property
     def answerable(self) -> bool:
-        return all(any(self.permits(key) for key in group) for group in self.evidence)
+        return all(self.visible_evidence)
 
 
 def load_cases(path: Path = DATASET) -> list[Case]:

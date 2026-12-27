@@ -129,6 +129,8 @@ Open the book and save a note, then use **Review my highlights → Reveal passag
 
 ## 7. Evidence to collect before submission
 
+- [x] [Retrieval stress run](backend/evaluation/README.md#retrieval-stress-suite). Hybrid retrieved all labeled evidence for 71/97 answerable cases. Zero scope violations across 42 restricted cases. Three-part questions remain open at 0/4 complete. This run measured retrieval only.
+
 - [x] [Saved development results](backend/evaluation/README.md). All labeled evidence was present in the first five results for 38/45 whole-book questions and 8/8 supported histories. The 16 live permission decisions matched the labels with no scope violations. The earlier rewrite pipeline scored 35/45 and made three incorrect permission decisions.
 
 - [ ] Repository URL:

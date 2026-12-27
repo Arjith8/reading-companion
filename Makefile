@@ -1,4 +1,4 @@
-.PHONY: setup start stop restart build logs fe be ingest eval help
+.PHONY: setup start stop restart build logs fe be ingest eval eval-stress help
 
 # ── Colours ──────────────────────────────────────────────────────────────────
 CYAN  := \033[0;36m
@@ -58,3 +58,6 @@ ingest: ## Run the ingestion pipeline (parse → chunk → embed → Qdrant)
 
 eval: ## Compare saved retrieval runs offline
 	@cd backend && python3 -m evaluation.report evaluation/runs/production.json evaluation/runs/dense.json evaluation/runs/bm25.json evaluation/runs/hybrid.json
+
+eval-stress: ## Replay 118 hard retrieval cases offline (set CANDIDATE to check a new run)
+	@cd backend && python3 -m evaluation.report --stress $(if $(CANDIDATE),--check-against evaluation/runs/hybrid-stress.json "$(abspath $(CANDIDATE))",evaluation/runs/bm25-stress.json evaluation/runs/hybrid-stress.json)

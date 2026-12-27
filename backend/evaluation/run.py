@@ -8,7 +8,7 @@ from functools import partial
 from pathlib import Path
 from time import perf_counter
 
-from evaluation.benchmark import CORPUS_SHA256, DATASET, K, Case, load_cases, validate_corpus
+from evaluation.benchmark import CORPUS_SHA256, DATASET, STRESS, K, Case, load_cases, validate_corpus
 from query_service.lexical import BM25, snapshot
 from routers import chat
 from vector_store.qdrant_store import QdrantStore
@@ -55,8 +55,8 @@ def retrieve(case: Case, search, judge=None) -> dict:
     return row
 
 
-def run(mode: str, path: Path, gate: bool, resume: bool):
-    cases = load_cases()
+def run(mode: str, path: Path, gate: bool, resume: bool, dataset: Path = DATASET):
+    cases = load_cases(dataset)
     store = QdrantStore(ensure=False)
     try:
         corpus = snapshot(store)
@@ -67,7 +67,7 @@ def run(mode: str, path: Path, gate: bool, resume: bool):
         if os.getenv("SARVAM_GATE", "prism") == "prism":
             gate_name = "sarvam-prism+" + gate_name
         config = {
-            "algorithm": mode, "k": K, "dataset": hashlib.sha256(DATASET.read_bytes()).hexdigest(),
+            "algorithm": mode, "k": K, "dataset": hashlib.sha256(dataset.read_bytes()).hexdigest(),
             "corpus": CORPUS_SHA256, "passages": len(corpus),
             "embedding": chat._EMBED_MODEL if mode != "bm25" else None,
             "rewrite": chat._REPHRASE_MODEL if mode == "production" else None,
@@ -103,7 +103,9 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     parser.add_argument("--gate", action="store_true", help="Also test the chat evidence decision on scoped queries")
     parser.add_argument("--resume", action="store_true", help="Continue a partial run with identical settings")
+    parser.add_argument("--stress", action="store_true", help="Use the separate retrieval stress suite")
     args = parser.parse_args()
+    dataset = STRESS if args.stress else DATASET
     if args.output.exists() and not args.resume:
         parser.error("Use a new output path or --resume")
-    run(args.mode, args.output, args.gate, args.resume)
+    run(args.mode, args.output, args.gate, args.resume, dataset)

@@ -2,6 +2,38 @@
 
 Run `make eval` from the repository root to replay all four saved rankings offline. The report lists first-hit counts, evidence coverage, latency, scope violations, permission decisions, and the cases each method gained or lost against the first run.
 
+## Retrieval stress suite
+
+Run `make eval-stress` from the root to compare the [keyword](runs/bm25-stress.json) and [hybrid](runs/hybrid-stress.json) rankings offline. The [118 stress cases](stress.jsonl) use the existing passage labels with new wording, combinations and scopes. They are development probes derived from the original topics. Repeated questions under different permissions are intentional.
+
+| Query | Cases | BM25 all evidence in top five | Hybrid all evidence in top five |
+|---|---:|---:|---:|
+| Reworded whole-book questions | 45 | 30 | 35 |
+| Typos, abbreviations and speech-like spelling | 15 | 15 | 15 |
+| Two-part whole-book questions | 12 | 3 | 6 |
+| Three-part whole-book questions | 4 | 0 | 0 |
+| Answerable reading histories | 21 | 13 | 15 |
+| **All answerable cases** | **97** | **61** | **71** |
+
+Hybrid found at least one labeled passage in 90 of 97 answerable cases. Each three-part question retrieved some evidence, but only 5 of 12 required facts were present across those four questions. Compared with the earlier whole-book run, six rewordings lost complete coverage and three gained it. These labels may miss alternative supporting text. Inspect the returned passages before treating an unlabeled result as irrelevant.
+
+Both methods stayed within scope on all 42 restricted cases. The 12 paired questions repeat with both chapters available and again with focus restricted to the first chapter. Eleven lose one required fact. Both methods retrieved the permitted fact in all eleven. The file flush and rename question is a control: both facts are in the same chapter even after narrowing the focus. Eight other questions alternate between the correct chapter and a distractor. Empty history and unread focus skip search entirely. The 21 insufficient histories are excluded from answerable counts. These runs measured retrieval only. Permission decisions and answer generation were skipped.
+
+### Checking a change
+
+The offline backend suite runs the actual BM25, in-memory Qdrant, fusion and clause selection code against a small fixture with fixed query vectors. It covers 576 combinations of wording, result limit, chapter history, focus and book part. It also checks repeated changes of permission on a single service. Replaying saved rankings only exercises scoring. To measure a changed search implementation, create a fresh run with the configured services.
+
+```sh
+# From backend/ with the existing index and root .env
+uv run --env-file ../.env python -m evaluation.run hybrid /tmp/reader-stress.json --stress
+python3 -m evaluation.report --stress --case triple-fork+exec+join evaluation/runs/hybrid-stress.json
+# From the repository root
+cd ..
+make eval-stress CANDIDATE=/tmp/reader-stress.json
+```
+
+The comparison exits nonzero for a scope violation, a search on a blocked history, reduced coverage of the accessible facts on partial questions, or a net drop in Hit@3, Recall@5 or complete evidence@5 within an answerable question type. Review individual changes too, especially for small groups. Pass `--resume` to continue an interrupted run. Both the question file and the 810-passage corpus must match their saved fingerprints.
+
 ## Reader search
 
 The reader now searches the original question with dense embeddings and BM25. Both apply the selected chapter, part and completion history before ranking. Reciprocal rank fusion combines the first 15 from each search. For compound questions with two or three explicit interrogative clauses, the reader reserves a share of the five results for each clause. Restart the server after replacing the book index so the cached lexical index refreshes.

@@ -1,0 +1,2232 @@
+{
+  "config": {
+    "algorithm": "bm25",
+    "k": 5,
+    "dataset": "af1c32a4af5b1f4bfac2e93fab580ca5083052ab0075fdb306f3344f9fdf1220",
+    "corpus": "37edb5cec5e353af191da237d9828d61dfadf8e381561c5508b00dac829d36b8",
+    "passages": 810,
+    "embedding": null,
+    "rewrite": null,
+    "gate": null
+  },
+  "rows": [
+    {
+      "id": "paraphrase-process",
+      "search_text": "The executable file hasn't changed, so what makes two running copies distinct from that file?",
+      "ranked": [
+        "dist-afs:3",
+        "dist-nfs:13",
+        "cpu-api:4",
+        "dist-afs:7",
+        "cpu-api:6"
+      ],
+      "scores": [
+        20.091907,
+        17.012855,
+        16.642688,
+        15.904956,
+        15.144098
+      ],
+      "ms": 2.93
+    },
+    {
+      "id": "paraphrase-blocked",
+      "search_text": "Once the data I requested arrives from disk, do I go straight from blocked to running?",
+      "ranked": [
+        "cpu-intro:4",
+        "cpu-intro:5",
+        "cpu-intro:3",
+        "vm-beyondphys:7",
+        "cpu-sched:10"
+      ],
+      "scores": [
+        19.531858,
+        16.175528,
+        16.080177,
+        13.559786,
+        13.193767
+      ],
+      "ms": 2.04
+    },
+    {
+      "id": "paraphrase-fork",
+      "search_text": "After cloning a Unix process, which return value identifies the newly created copy and which identifies the original?",
+      "ranked": [
+        "cpu-api:2",
+        "security-authentication:9",
+        "cpu-api:1",
+        "cpu-intro:7",
+        "file-lfs:20"
+      ],
+      "scores": [
+        18.7362,
+        14.907456,
+        14.337969,
+        14.010877,
+        12.590442
+      ],
+      "ms": 2.03
+    },
+    {
+      "id": "paraphrase-wait",
+      "search_text": "How do I order the output of a child and its creator so the child's output appears first?",
+      "ranked": [
+        "cpu-api:3",
+        "cpu-api:6",
+        "cpu-api:13",
+        "cpu-api:2",
+        "cpu-api:10"
+      ],
+      "scores": [
+        30.708357,
+        30.30976,
+        29.9279,
+        28.784642,
+        26.877098
+      ],
+      "ms": 3.07
+    },
+    {
+      "id": "paraphrase-exec",
+      "search_text": "If replacing the current program works, does the statement following exec ever run?",
+      "ranked": [
+        "cpu-api:5",
+        "cpu-api:6",
+        "cpu-api:4",
+        "cpu-api:13",
+        "cpu-sched-lottery:17"
+      ],
+      "scores": [
+        16.533247,
+        15.602894,
+        14.617616,
+        12.043666,
+        11.933627
+      ],
+      "ms": 1.9
+    },
+    {
+      "id": "paraphrase-preempt",
+      "search_text": "A user task never voluntarily gives up its core. How can the OS regain control?",
+      "ranked": [
+        "cpu-mechanisms:6",
+        "security-access:9",
+        "cpu-mechanisms:1",
+        "security-intro:10",
+        "file-devices:4"
+      ],
+      "scores": [
+        18.87281,
+        14.312346,
+        13.820995,
+        13.818371,
+        13.128745
+      ],
+      "ms": 2.2
+    },
+    {
+      "id": "paraphrase-convoy",
+      "search_text": "A tiny batch job sits behind one enormous job in a first-come queue. What is this problem called?",
+      "ranked": [
+        "cpu-sched-mlfq:2",
+        "cpu-sched-mlfq:1",
+        "file-disks:10",
+        "cpu-sched-multi:7",
+        "cpu-sched-mlfq:3"
+      ],
+      "scores": [
+        23.307444,
+        21.112555,
+        20.180242,
+        19.348684,
+        19.174152
+      ],
+      "ms": 2.0
+    },
+    {
+      "id": "paraphrase-quantum",
+      "search_text": "If I halve the time slice again and again, what overhead eventually dominates round-robin scheduling?",
+      "ranked": [
+        "cpu-sched-lottery:10",
+        "cpu-sched:8",
+        "cpu-sched-lottery:9",
+        "cpu-sched-mlfq:9",
+        "cpu-sched-multi:8"
+      ],
+      "scores": [
+        27.856052,
+        24.665725,
+        23.36999,
+        18.780571,
+        18.004901
+      ],
+      "ms": 1.39
+    },
+    {
+      "id": "paraphrase-boost",
+      "search_text": "How does a multilevel feedback queue give a starved background job another chance?",
+      "ranked": [
+        "cpu-sched-mlfq:1",
+        "cpu-sched-mlfq:9",
+        "cpu-sched-mlfq:10",
+        "cpu-sched-multi:7",
+        "cpu-sched-mlfq:0"
+      ],
+      "scores": [
+        19.490395,
+        18.949155,
+        18.711452,
+        16.944565,
+        16.243568
+      ],
+      "ms": 1.18
+    },
+    {
+      "id": "paraphrase-allotment",
+      "search_text": "Can a task fool a feedback scheduler by yielding with a tiny bit of its slice left each time?",
+      "ranked": [
+        "cpu-sched-lottery:9",
+        "cpu-sched-mlfq:9",
+        "cpu-sched-mlfq:2",
+        "cpu-sched-mlfq:7",
+        "cpu-sched:8"
+      ],
+      "scores": [
+        21.065695,
+        18.434505,
+        17.528908,
+        16.996738,
+        16.459356
+      ],
+      "ms": 2.7
+    },
+    {
+      "id": "paraphrase-tickets",
+      "search_text": "In proportional-share scheduling, what does owning a quarter of all lottery tickets buy me?",
+      "ranked": [
+        "cpu-sched-lottery:14",
+        "cpu-sched-lottery:0",
+        "cpu-sched-lottery:16",
+        "cpu-sched-lottery:1",
+        "cpu-sched-lottery:8"
+      ],
+      "scores": [
+        36.756846,
+        28.21615,
+        25.736216,
+        25.304259,
+        23.932158
+      ],
+      "ms": 1.39
+    },
+    {
+      "id": "paraphrase-affinity",
+      "search_text": "Why put a previously interrupted job back on the same processor in a multicore machine?",
+      "ranked": [
+        "cpu-sched-multi:15",
+        "intro:13",
+        "cpu-sched:14",
+        "cpu-mechanisms:15",
+        "threads-sema:9"
+      ],
+      "scores": [
+        14.243509,
+        13.974982,
+        12.264195,
+        12.002458,
+        11.448482
+      ],
+      "ms": 1.58
+    },
+    {
+      "id": "paraphrase-stack",
+      "search_text": "Does a local integer inside a function live in the same memory region as an object created with malloc?",
+      "ranked": [
+        "vm-api:1",
+        "vm-intro:3",
+        "threads-api:1",
+        "vm-api:2",
+        "vm-api:3"
+      ],
+      "scores": [
+        24.104013,
+        21.626725,
+        19.296333,
+        18.870763,
+        18.231573
+      ],
+      "ms": 2.27
+    },
+    {
+      "id": "paraphrase-leak",
+      "search_text": "My server never releases the heap blocks it requests. What is that bug called?",
+      "ranked": [
+        "dist-nfs:10",
+        "dist-nfs:4",
+        "file-devices:5",
+        "file-disks:12",
+        "threads-events:5"
+      ],
+      "scores": [
+        13.369206,
+        12.5625,
+        12.053293,
+        11.436669,
+        11.279979
+      ],
+      "ms": 1.81
+    },
+    {
+      "id": "paraphrase-bounds",
+      "search_text": "What stops a user address from going past the segment limit during relocation with base and bounds?",
+      "ranked": [
+        "vm-mechanism:5",
+        "vm-mechanism:4",
+        "vm-mechanism:13",
+        "vm-mechanism:10",
+        "vm-segmentation:1"
+      ],
+      "scores": [
+        29.979215,
+        29.428188,
+        29.209301,
+        28.092404,
+        26.678302
+      ],
+      "ms": 2.07
+    },
+    {
+      "id": "paraphrase-merge",
+      "search_text": "Can two adjacent holes satisfy a single larger allocation together?",
+      "ranked": [
+        "vm-segmentation:8",
+        "vm-freespace:11",
+        "file-ffs:5",
+        "vm-segmentation:9",
+        "vm-freespace:2"
+      ],
+      "scores": [
+        11.651159,
+        9.95287,
+        9.685946,
+        9.350916,
+        8.968367
+      ],
+      "ms": 0.94
+    },
+    {
+      "id": "paraphrase-best-fit",
+      "search_text": "Which candidate does a best-fit allocator choose among several large enough free blocks?",
+      "ranked": [
+        "vm-freespace:10",
+        "vm-freespace:11",
+        "vm-freespace:16",
+        "vm-freespace:13",
+        "vm-freespace:12"
+      ],
+      "scores": [
+        26.389855,
+        23.215228,
+        18.878543,
+        18.367317,
+        17.406868
+      ],
+      "ms": 1.02
+    },
+    {
+      "id": "paraphrase-offset",
+      "search_text": "During paging which low-order bits are copied unchanged into the physical address?",
+      "ranked": [
+        "vm-paging:8",
+        "vm-paging:6",
+        "vm-segmentation:3",
+        "vm-paging:1",
+        "vm-tlbs:10"
+      ],
+      "scores": [
+        17.76722,
+        17.619859,
+        15.833338,
+        15.048431,
+        13.342083
+      ],
+      "ms": 1.32
+    },
+    {
+      "id": "paraphrase-asid",
+      "search_text": "How can a TLB distinguish identical virtual addresses belonging to different applications?",
+      "ranked": [
+        "vm-tlbs:9",
+        "vm-tlbs:12",
+        "vm-beyondphys:2",
+        "vm-dialogue:0",
+        "vm-tlbs:10"
+      ],
+      "scores": [
+        17.466383,
+        15.829991,
+        15.706703,
+        14.838662,
+        13.542919
+      ],
+      "ms": 1.37
+    },
+    {
+      "id": "paraphrase-fault",
+      "search_text": "I touched a legal virtual address whose contents are on disk. How does the OS get the instruction moving again?",
+      "ranked": [
+        "vm-mechanism:5",
+        "vm-beyondphys:2",
+        "vm-paging:10",
+        "vm-mechanism:10",
+        "vm-paging:6"
+      ],
+      "scores": [
+        21.127999,
+        20.067619,
+        17.775172,
+        17.620986,
+        17.320904
+      ],
+      "ms": 2.3
+    },
+    {
+      "id": "paraphrase-fifo",
+      "search_text": "Is increasing the number of frames guaranteed to reduce faults with first-in first-out replacement?",
+      "ranked": [
+        "vm-complete:11",
+        "vm-beyondphys-policy:5",
+        "vm-paging:0",
+        "vm-complete:4",
+        "vm-paging:6"
+      ],
+      "scores": [
+        13.095822,
+        12.504346,
+        12.129109,
+        12.039187,
+        10.904707
+      ],
+      "ms": 2.02
+    },
+    {
+      "id": "paraphrase-dirty",
+      "search_text": "Why is throwing out a modified memory page more expensive than dropping an unmodified one?",
+      "ranked": [
+        "vm-beyondphys-policy:14",
+        "vm-complete:11",
+        "vm-beyondphys-policy:12",
+        "file-journaling:5",
+        "vm-complete:10"
+      ],
+      "scores": [
+        16.150055,
+        12.728073,
+        12.709462,
+        12.56656,
+        11.754078
+      ],
+      "ms": 1.61
+    },
+    {
+      "id": "paraphrase-join",
+      "search_text": "In pthreads how do I block until a particular thread exits?",
+      "ranked": [
+        "cpu-api:3",
+        "threads-locks:2",
+        "threads-locks:9",
+        "vm-beyondphys:10",
+        "threads-events:5"
+      ],
+      "scores": [
+        12.90495,
+        12.441899,
+        11.8787,
+        11.12971,
+        10.96927
+      ],
+      "ms": 1.19
+    },
+    {
+      "id": "paraphrase-ticket-lock",
+      "search_text": "In a fair spinlock how do arriving threads get a place in line and learn that their turn has arrived?",
+      "ranked": [
+        "cpu-sched:3",
+        "cpu-sched:5",
+        "threads-events:2",
+        "cpu-sched-lottery:14",
+        "threads-sema:7"
+      ],
+      "scores": [
+        15.924805,
+        14.425296,
+        13.808849,
+        12.539917,
+        12.065336
+      ],
+      "ms": 2.07
+    },
+    {
+      "id": "paraphrase-spinning",
+      "search_text": "If there is only one CPU why is busy-waiting for a mutex such a waste?",
+      "ranked": [
+        "file-devices:3",
+        "threads-sema:10",
+        "threads-sema:9",
+        "threads-locks:20",
+        "threads-locks:10"
+      ],
+      "scores": [
+        16.496688,
+        15.942296,
+        15.598668,
+        15.59836,
+        14.802704
+      ],
+      "ms": 2.03
+    },
+    {
+      "id": "paraphrase-wake",
+      "search_text": "Why should a thread test its predicate again after pthread_cond_wait returns?",
+      "ranked": [
+        "threads-locks:8",
+        "threads-cv:2",
+        "threads-api:7",
+        "threads-sema:3",
+        "threads-locks:25"
+      ],
+      "scores": [
+        18.405721,
+        13.680507,
+        13.604567,
+        13.379894,
+        12.95052
+      ],
+      "ms": 0.94
+    },
+    {
+      "id": "paraphrase-philosophers",
+      "search_text": "At a circular dinner each guest has grabbed the utensil on the left. Why can everyone get stuck?",
+      "ranked": [
+        "threads-sema:14",
+        "dist-afs:8",
+        "threads-sema:10",
+        "cpu-sched-lottery:2",
+        "threads-sema:13"
+      ],
+      "scores": [
+        15.570103,
+        14.076038,
+        13.189089,
+        11.639096,
+        10.806346
+      ],
+      "ms": 1.74
+    },
+    {
+      "id": "paraphrase-lock-order",
+      "search_text": "How does agreeing on which mutex to acquire first prevent a circular wait?",
+      "ranked": [
+        "threads-bugs:6",
+        "threads-cv:1",
+        "threads-sema:11",
+        "threads-locks:5",
+        "threads-sema:10"
+      ],
+      "scores": [
+        20.918708,
+        18.334211,
+        17.618863,
+        16.932534,
+        16.448147
+      ],
+      "ms": 1.6
+    },
+    {
+      "id": "paraphrase-event",
+      "search_text": "What keeps a single-threaded event server responsive during a slow disk request?",
+      "ranked": [
+        "threads-events:4",
+        "threads-events:5",
+        "threads-events:0",
+        "threads-events:9",
+        "threads-events:1"
+      ],
+      "scores": [
+        20.97252,
+        18.667408,
+        16.576371,
+        15.426156,
+        15.154022
+      ],
+      "ms": 1.16
+    },
+    {
+      "id": "paraphrase-dma",
+      "search_text": "How can a device transfer a buffer to memory without the processor copying each word itself?",
+      "ranked": [
+        "file-devices:6",
+        "file-integrity:11",
+        "file-lfs:4",
+        "file-raid:2",
+        "vm-complete:16"
+      ],
+      "scores": [
+        23.439815,
+        15.292791,
+        14.051733,
+        12.919895,
+        12.171032
+      ],
+      "ms": 1.83
+    },
+    {
+      "id": "paraphrase-seek",
+      "search_text": "If the disk head always serves the closest request could a faraway cylinder be ignored indefinitely?",
+      "ranked": [
+        "file-disks:10",
+        "file-disks:12",
+        "vm-freespace:6",
+        "vm-segmentation:9",
+        "file-ffs:3"
+      ],
+      "scores": [
+        14.956067,
+        13.655279,
+        13.479862,
+        13.346335,
+        13.192296
+      ],
+      "ms": 1.47
+    },
+    {
+      "id": "paraphrase-parity",
+      "search_text": "Why does distributing parity across disks help small writes compared with a single parity disk?",
+      "ranked": [
+        "file-raid:15",
+        "file-raid:17",
+        "file-raid:16",
+        "file-raid:13",
+        "file-raid:14"
+      ],
+      "scores": [
+        36.693372,
+        34.030833,
+        33.029467,
+        32.762027,
+        29.1687
+      ],
+      "ms": 1.15
+    },
+    {
+      "id": "paraphrase-flush",
+      "search_text": "Which Unix system call makes my file's buffered writes durable before I close it?",
+      "ranked": [
+        "dist-afs:7",
+        "file-implementation:15",
+        "dist-nfs:13",
+        "file-intro:7",
+        "dist-nfs:16"
+      ],
+      "scores": [
+        17.848141,
+        17.58164,
+        15.633133,
+        15.458993,
+        15.342115
+      ],
+      "ms": 1.42
+    },
+    {
+      "id": "paraphrase-rename",
+      "search_text": "I saved a new document under a temporary name. How do I switch the old pathname to it in one atomic operation?",
+      "ranked": [
+        "file-intro:14",
+        "cpu-mechanisms:9",
+        "file-intro:13",
+        "file-implementation:13",
+        "file-intro:20"
+      ],
+      "scores": [
+        29.110633,
+        18.832321,
+        17.636371,
+        17.523825,
+        17.000866
+      ],
+      "ms": 2.86
+    },
+    {
+      "id": "paraphrase-indirect",
+      "search_text": "What is stored inside the block reached by an inode's single indirect address?",
+      "ranked": [
+        "file-implementation:6",
+        "file-integrity:9",
+        "file-implementation:9",
+        "file-lfs:9",
+        "file-implementation:7"
+      ],
+      "scores": [
+        22.529549,
+        21.728338,
+        20.856794,
+        18.832215,
+        18.319397
+      ],
+      "ms": 1.58
+    },
+    {
+      "id": "paraphrase-redo",
+      "search_text": "Which log entries should the file system apply again on reboot after a power failure?",
+      "ranked": [
+        "file-journaling:0",
+        "file-journaling:10",
+        "file-journaling:9",
+        "file-journaling:3",
+        "file-journaling:6"
+      ],
+      "scores": [
+        15.396374,
+        14.991381,
+        14.100375,
+        12.890521,
+        12.259045
+      ],
+      "ms": 1.81
+    },
+    {
+      "id": "paraphrase-imap",
+      "search_text": "How does a log-structured filesystem translate an inode number into its changing disk location?",
+      "ranked": [
+        "file-lfs:11",
+        "file-lfs:15",
+        "file-lfs:0",
+        "file-lfs:6",
+        "file-ssd:9"
+      ],
+      "scores": [
+        20.35872,
+        18.738288,
+        18.173455,
+        17.198916,
+        17.139613
+      ],
+      "ms": 1.71
+    },
+    {
+      "id": "paraphrase-wear",
+      "search_text": "Why would a flash controller deliberately spread erase cycles across physical blocks?",
+      "ranked": [
+        "file-ssd:6",
+        "file-ssd:17",
+        "file-ssd:7",
+        "file-ssd:20",
+        "file-ssd:2"
+      ],
+      "scores": [
+        25.619251,
+        25.255053,
+        20.828039,
+        20.460607,
+        19.259843
+      ],
+      "ms": 0.9
+    },
+    {
+      "id": "paraphrase-scrub",
+      "search_text": "How can the storage system notice silent corruption in cold data before anyone reads it?",
+      "ranked": [
+        "file-integrity:4",
+        "file-integrity:7",
+        "file-integrity:1",
+        "file-integrity:2",
+        "file-raid:3"
+      ],
+      "scores": [
+        21.977424,
+        18.3453,
+        17.060148,
+        13.479984,
+        12.740036
+      ],
+      "ms": 1.83
+    },
+    {
+      "id": "paraphrase-retry",
+      "search_text": "A network filesystem reply disappeared. Why is it OK to resend an idempotent request?",
+      "ranked": [
+        "dist-nfs:10",
+        "dist-nfs:11",
+        "dist-nfs:18",
+        "threads-events:2",
+        "dist-intro:1"
+      ],
+      "scores": [
+        25.472626,
+        21.960138,
+        13.118444,
+        11.891993,
+        11.575103
+      ],
+      "ms": 1.85
+    },
+    {
+      "id": "paraphrase-fork-exec",
+      "search_text": "Which of fork and exec can return successfully to the original call site, and in how many processes?",
+      "ranked": [
+        "cpu-api:10",
+        "cpu-api:4",
+        "cpu-api:7",
+        "cpu-api:8",
+        "vm-complete:6"
+      ],
+      "scores": [
+        21.768129,
+        20.803174,
+        20.442536,
+        20.198845,
+        19.574694
+      ],
+      "ms": 2.29
+    },
+    {
+      "id": "paraphrase-cache",
+      "search_text": "What information lives inside a translation lookaside buffer and which address bits bypass it?",
+      "ranked": [
+        "vm-tlbs:0",
+        "vm-tlbs:15",
+        "vm-tlbs:8",
+        "file-ssd:20",
+        "vm-smalltables:10"
+      ],
+      "scores": [
+        21.969034,
+        20.792676,
+        15.079426,
+        14.874112,
+        14.115739
+      ],
+      "ms": 1.95
+    },
+    {
+      "id": "paraphrase-raid",
+      "search_text": "Compare striping without redundancy to mirroring when a disk fails.",
+      "ranked": [
+        "file-raid:9",
+        "file-raid:4",
+        "file-raid:17",
+        "file-raid:5",
+        "file-integrity:3"
+      ],
+      "scores": [
+        18.673151,
+        17.703561,
+        16.101779,
+        14.868106,
+        14.742891
+      ],
+      "ms": 1.3
+    },
+    {
+      "id": "paraphrase-links",
+      "search_text": "After unlinking a file's first name can I still access its contents via a second hard name or a symbolic path to the first name?",
+      "ranked": [
+        "file-intro:20",
+        "file-intro:22",
+        "file-intro:27",
+        "file-intro:1",
+        "file-intro:13"
+      ],
+      "scores": [
+        32.108105,
+        29.266593,
+        29.094407,
+        27.659398,
+        26.896863
+      ],
+      "ms": 3.54
+    },
+    {
+      "id": "paraphrase-network",
+      "search_text": "Why can an NFS server forget open files and what does an AFS callback guarantee to clients?",
+      "ranked": [
+        "dist-afs:7",
+        "dist-afs:5",
+        "dist-afs:14",
+        "dist-afs:9",
+        "dist-afs:10"
+      ],
+      "scores": [
+        32.373946,
+        31.090722,
+        30.33047,
+        27.733556,
+        26.482
+      ],
+      "ms": 3.12
+    },
+    {
+      "id": "noisy-fork",
+      "search_text": "fork() retrun val parent vs child pid??",
+      "ranked": [
+        "cpu-api:2",
+        "cpu-api:1",
+        "cpu-api:4",
+        "cpu-api:10",
+        "cpu-api:3"
+      ],
+      "scores": [
+        30.182672,
+        29.870957,
+        27.42562,
+        23.313476,
+        22.973974
+      ],
+      "ms": 0.27
+    },
+    {
+      "id": "noisy-preempt",
+      "search_text": "whos gonna stop an infinit loop if the proc never yields cpu",
+      "ranked": [
+        "vm-beyondphys:10",
+        "cpu-mechanisms:6",
+        "vm-beyondphys:1",
+        "vm-tlbs:3",
+        "cpu-mechanisms:9"
+      ],
+      "scores": [
+        15.228369,
+        12.800027,
+        10.757099,
+        10.446379,
+        10.250384
+      ],
+      "ms": 2.17
+    },
+    {
+      "id": "noisy-boost",
+      "search_text": "m l f q starvation low prio job how to fix it",
+      "ranked": [
+        "cpu-sched-mlfq:3",
+        "cpu-sched-mlfq:5",
+        "cpu-sched-mlfq:7",
+        "cpu-sched-mlfq:1",
+        "threads-locks:17"
+      ],
+      "scores": [
+        20.089355,
+        19.088063,
+        16.850619,
+        16.122133,
+        15.875817
+      ],
+      "ms": 2.57
+    },
+    {
+      "id": "noisy-allotment",
+      "search_text": "mlfq how to stop gamng scheduler by giving up cpu early",
+      "ranked": [
+        "cpu-sched-mlfq:3",
+        "cpu-sched-mlfq:1",
+        "cpu-sched-mlfq:2",
+        "cpu-sched-mlfq:12",
+        "cpu-sched-mlfq:9"
+      ],
+      "scores": [
+        20.830043,
+        19.955893,
+        19.112229,
+        17.455582,
+        16.370702
+      ],
+      "ms": 1.35
+    },
+    {
+      "id": "noisy-quantum",
+      "search_text": "round robin time slice too smal whats the downside",
+      "ranked": [
+        "cpu-sched-lottery:10",
+        "cpu-sched-lottery:9",
+        "cpu-sched:8",
+        "cpu-sched-mlfq:9",
+        "cpu-sched-multi:8"
+      ],
+      "scores": [
+        19.447994,
+        18.228347,
+        18.040225,
+        14.880729,
+        13.016384
+      ],
+      "ms": 1.34
+    },
+    {
+      "id": "noisy-asid",
+      "search_text": "t l b same vpn diffrent processes how tell apart",
+      "ranked": [
+        "vm-tlbs:12",
+        "file-ffs:5",
+        "vm-beyondphys:1",
+        "vm-tlbs:10",
+        "vm-paging:3"
+      ],
+      "scores": [
+        13.252154,
+        11.733845,
+        10.813052,
+        10.766585,
+        10.650384
+      ],
+      "ms": 1.75
+    },
+    {
+      "id": "noisy-fifo",
+      "search_text": "more ram MORE fifo page faults is that posible",
+      "ranked": [
+        "vm-complete:4",
+        "vm-tlbs:12",
+        "vm-beyondphys-policy:5",
+        "vm-beyondphys-policy:8",
+        "vm-beyondphys-policy:10"
+      ],
+      "scores": [
+        14.973032,
+        14.198289,
+        11.654812,
+        11.087704,
+        11.063503
+      ],
+      "ms": 2.03
+    },
+    {
+      "id": "noisy-join",
+      "search_text": "pthread join wait for child thred to end which api",
+      "ranked": [
+        "threads-api:2",
+        "threads-cv:0",
+        "cpu-api:4",
+        "threads-cv:1",
+        "threads-cv:2"
+      ],
+      "scores": [
+        24.779127,
+        19.790871,
+        17.67039,
+        17.460856,
+        17.048039
+      ],
+      "ms": 1.3
+    },
+    {
+      "id": "noisy-ticket-lock",
+      "search_text": "ticket lok turn vs ticket who gets in nxt",
+      "ranked": [
+        "threads-locks:15",
+        "threads-locks:14",
+        "cpu-sched-lottery:17",
+        "cpu-sched-lottery:2",
+        "cpu-sched-lottery:3"
+      ],
+      "scores": [
+        25.012742,
+        20.279814,
+        18.245372,
+        15.818687,
+        14.723605
+      ],
+      "ms": 0.97
+    },
+    {
+      "id": "noisy-wake",
+      "search_text": "cond var why while insted of if after wakeup",
+      "ranked": [
+        "threads-cv:7",
+        "threads-api:7",
+        "threads-cv:14",
+        "threads-api:8",
+        "threads-sema:16"
+      ],
+      "scores": [
+        15.46389,
+        15.101689,
+        14.47821,
+        13.580508,
+        13.359573
+      ],
+      "ms": 1.15
+    },
+    {
+      "id": "noisy-dma",
+      "search_text": "dee em ay how does it save cpu copying work",
+      "ranked": [
+        "file-devices:6",
+        "file-integrity:11",
+        "cpu-mechanisms:7",
+        "cpu-mechanisms:10",
+        "intro:2"
+      ],
+      "scores": [
+        10.932761,
+        9.639098,
+        9.402434,
+        8.737504,
+        8.647001
+      ],
+      "ms": 2.19
+    },
+    {
+      "id": "noisy-flush",
+      "search_text": "f sync how do i force file writes to disk rn",
+      "ranked": [
+        "file-implementation:15",
+        "dist-afs:11",
+        "file-intro:12",
+        "file-raid:10",
+        "file-lfs:0"
+      ],
+      "scores": [
+        16.041932,
+        14.667873,
+        14.587409,
+        12.922693,
+        12.438669
+      ],
+      "ms": 2.7
+    },
+    {
+      "id": "noisy-parity",
+      "search_text": "raid five vs raid four parity bottlenek",
+      "ranked": [
+        "file-raid:13",
+        "file-raid:16",
+        "file-raid:12",
+        "file-raid:15",
+        "file-integrity:3"
+      ],
+      "scores": [
+        24.886183,
+        24.725696,
+        22.881972,
+        21.461508,
+        21.127862
+      ],
+      "ms": 0.32
+    },
+    {
+      "id": "noisy-wear",
+      "search_text": "s s d wear leveling why move writes arround",
+      "ranked": [
+        "file-ssd:17",
+        "file-ssd:21",
+        "file-ssd:9",
+        "file-ssd:6",
+        "file-ssd:20"
+      ],
+      "scores": [
+        17.808082,
+        17.785712,
+        16.394387,
+        14.511287,
+        13.972498
+      ],
+      "ms": 2.27
+    },
+    {
+      "id": "noisy-retry",
+      "search_text": "n f s lost reply idempotent why retry safe",
+      "ranked": [
+        "dist-nfs:11",
+        "dist-nfs:10",
+        "dist-nfs:18",
+        "dist-intro:4",
+        "dist-nfs:8"
+      ],
+      "scores": [
+        30.791734,
+        29.98194,
+        20.531909,
+        14.223145,
+        11.554548
+      ],
+      "ms": 1.63
+    },
+    {
+      "id": "pair-fork+philosophers",
+      "search_text": "What does fork return to a child process and why can dining philosophers deadlock after picking up forks?",
+      "ranked": [
+        "threads-sema:13",
+        "threads-sema:14",
+        "cpu-api:13",
+        "file-intro:10",
+        "cpu-api:1"
+      ],
+      "scores": [
+        41.053926,
+        34.580082,
+        26.072904,
+        22.00909,
+        20.634454
+      ],
+      "ms": 4.28
+    },
+    {
+      "id": "pair-tickets+ticket-lock",
+      "search_text": "What do lottery tickets mean for CPU allocation and how do ticket locks use turn numbers?",
+      "ranked": [
+        "cpu-sched-lottery:3",
+        "cpu-sched-lottery:1",
+        "cpu-sched-lottery:6",
+        "cpu-sched-lottery:8",
+        "cpu-sched-lottery:2"
+      ],
+      "scores": [
+        29.456759,
+        28.845466,
+        25.14601,
+        25.124037,
+        24.846352
+      ],
+      "ms": 3.0
+    },
+    {
+      "id": "pair-convoy+fifo",
+      "search_text": "What is the FIFO convoy effect and how can FIFO replacement cause more page faults with more memory?",
+      "ranked": [
+        "vm-beyondphys-policy:5",
+        "vm-complete:4",
+        "cpu-sched:3",
+        "vm-beyondphys-policy:20",
+        "vm-beyondphys-policy:8"
+      ],
+      "scores": [
+        29.78707,
+        29.02175,
+        26.055124,
+        24.646862,
+        23.450526
+      ],
+      "ms": 3.98
+    },
+    {
+      "id": "pair-wait+join",
+      "search_text": "How can a parent wait for a child process and which API waits for a POSIX thread?",
+      "ranked": [
+        "threads-sema:5",
+        "cpu-api:3",
+        "threads-cv:1",
+        "cpu-api:10",
+        "threads-cv:0"
+      ],
+      "scores": [
+        27.722054,
+        26.72888,
+        26.442149,
+        25.498244,
+        25.009038
+      ],
+      "ms": 4.23
+    },
+    {
+      "id": "pair-leak+dirty",
+      "search_text": "Why does forgetting to free heap memory hurt and why is a dirty page expensive to evict?",
+      "ranked": [
+        "vm-beyondphys-policy:14",
+        "vm-complete:4",
+        "vm-api:6",
+        "vm-beyondphys-policy:0",
+        "vm-complete:10"
+      ],
+      "scores": [
+        27.117828,
+        19.44272,
+        18.862772,
+        16.581154,
+        15.721522
+      ],
+      "ms": 3.43
+    },
+    {
+      "id": "pair-affinity+asid",
+      "search_text": "Why does CPU affinity help caches and how do ASIDs distinguish cached translations?",
+      "ranked": [
+        "cpu-sched-multi:6",
+        "vm-tlbs:9",
+        "cpu-sched-multi:15",
+        "vm-tlbs:3",
+        "cpu-sched-multi:7"
+      ],
+      "scores": [
+        17.945603,
+        17.161475,
+        17.150167,
+        14.503599,
+        14.380128
+      ],
+      "ms": 1.12
+    },
+    {
+      "id": "pair-seek+boost",
+      "search_text": "Why might a distant disk request starve under SSTF and how can MLFQ prevent starvation?",
+      "ranked": [
+        "file-disks:10",
+        "file-disks:16",
+        "file-disks:11",
+        "cpu-sched-mlfq:3",
+        "file-disks:3"
+      ],
+      "scores": [
+        23.812468,
+        23.260925,
+        20.946734,
+        18.897889,
+        16.518496
+      ],
+      "ms": 1.36
+    },
+    {
+      "id": "pair-flush+rename",
+      "search_text": "Which call forces file contents to disk and how do I atomically replace the old filename?",
+      "ranked": [
+        "file-intro:14",
+        "file-journaling:3",
+        "file-intro:18",
+        "file-intro:13",
+        "file-journaling:13"
+      ],
+      "scores": [
+        18.501583,
+        15.562576,
+        15.285043,
+        14.982827,
+        14.756352
+      ],
+      "ms": 1.74
+    },
+    {
+      "id": "pair-dma+event",
+      "search_text": "How does DMA save CPU time and why does asynchronous I/O matter to an event loop?",
+      "ranked": [
+        "threads-events:9",
+        "threads-events:1",
+        "threads-events:12",
+        "threads-events:7",
+        "file-devices:6"
+      ],
+      "scores": [
+        23.306709,
+        21.678469,
+        20.600072,
+        19.56068,
+        18.430899
+      ],
+      "ms": 1.67
+    },
+    {
+      "id": "pair-imap+indirect",
+      "search_text": "How does LFS locate a moved inode and what does its indirect pointer reference?",
+      "ranked": [
+        "file-lfs:9",
+        "file-lfs:23",
+        "file-lfs:15",
+        "file-journaling:5",
+        "file-journaling:4"
+      ],
+      "scores": [
+        23.603365,
+        20.910991,
+        20.326353,
+        20.044434,
+        20.000677
+      ],
+      "ms": 1.32
+    },
+    {
+      "id": "pair-spinning+quantum",
+      "search_text": "Why is spinning costly with one CPU and what goes wrong with a tiny round robin quantum?",
+      "ranked": [
+        "threads-locks:16",
+        "cpu-sched-mlfq:12",
+        "cpu-sched-mlfq:9",
+        "cpu-sched-multi:8",
+        "cpu-sched:8"
+      ],
+      "scores": [
+        22.491978,
+        20.540048,
+        19.829248,
+        17.761968,
+        13.924991
+      ],
+      "ms": 1.62
+    },
+    {
+      "id": "pair-scrub+wear",
+      "search_text": "What does disk scrubbing detect and how do SSDs distribute wear?",
+      "ranked": [
+        "file-integrity:2",
+        "file-ssd:4",
+        "file-ssd:18",
+        "file-ssd:17",
+        "file-integrity:11"
+      ],
+      "scores": [
+        13.04891,
+        12.727205,
+        11.732096,
+        11.322651,
+        11.261078
+      ],
+      "ms": 1.05
+    },
+    {
+      "id": "triple-fork+exec+join",
+      "search_text": "What does fork return and where does successful exec resume and which call waits for a pthread?",
+      "ranked": [
+        "cpu-api:6",
+        "cpu-api:4",
+        "cpu-api:5",
+        "cpu-api:13",
+        "cpu-api:10"
+      ],
+      "scores": [
+        24.456492,
+        24.084865,
+        21.576262,
+        21.281323,
+        17.480936
+      ],
+      "ms": 1.64
+    },
+    {
+      "id": "triple-tickets+ticket-lock+philosophers",
+      "search_text": "What do scheduling tickets represent and how does a ticket lock pick the next thread and why do dining philosophers deadlock?",
+      "ranked": [
+        "cpu-sched-lottery:2",
+        "cpu-sched-lottery:4",
+        "threads-bugs:9",
+        "threads-locks:25",
+        "cpu-sched-lottery:7"
+      ],
+      "scores": [
+        29.717818,
+        27.932454,
+        25.637856,
+        25.154321,
+        24.394812
+      ],
+      "ms": 1.82
+    },
+    {
+      "id": "triple-dma+parity+flush",
+      "search_text": "How does DMA reduce copying and why does RAID 5 spread parity and which syscall forces file data to disk?",
+      "ranked": [
+        "file-raid:13",
+        "file-raid:15",
+        "file-raid:14",
+        "file-raid:12",
+        "file-raid:17"
+      ],
+      "scores": [
+        27.070148,
+        23.26393,
+        22.707111,
+        22.260832,
+        22.149318
+      ],
+      "ms": 2.61
+    },
+    {
+      "id": "triple-bounds+offset+dirty",
+      "search_text": "Which register enforces address limits and what part of a paged address is unchanged and why avoid evicting dirty pages?",
+      "ranked": [
+        "vm-smalltables:3",
+        "vm-tlbs:12",
+        "vm-paging:14",
+        "vm-tlbs:0",
+        "vm-segmentation:1"
+      ],
+      "scores": [
+        20.258364,
+        18.311965,
+        17.667532,
+        17.106839,
+        17.073466
+      ],
+      "ms": 3.02
+    },
+    {
+      "id": "both-fork+philosophers",
+      "search_text": "What does fork return to a child process and why can dining philosophers deadlock after picking up forks?",
+      "ranked": [
+        "threads-sema:13",
+        "threads-sema:14",
+        "cpu-api:13",
+        "cpu-api:1",
+        "cpu-api:2"
+      ],
+      "scores": [
+        41.053926,
+        34.580082,
+        26.072904,
+        20.634454,
+        20.07351
+      ],
+      "ms": 0.82
+    },
+    {
+      "id": "partial-fork+philosophers",
+      "search_text": "What does fork return to a child process and why can dining philosophers deadlock after picking up forks?",
+      "ranked": [
+        "cpu-api:13",
+        "cpu-api:1",
+        "cpu-api:2",
+        "cpu-api:4",
+        "cpu-api:6"
+      ],
+      "scores": [
+        26.072904,
+        20.634454,
+        20.07351,
+        19.438629,
+        19.259559
+      ],
+      "ms": 0.8
+    },
+    {
+      "id": "both-tickets+ticket-lock",
+      "search_text": "What do lottery tickets mean for CPU allocation and how do ticket locks use turn numbers?",
+      "ranked": [
+        "cpu-sched-lottery:3",
+        "cpu-sched-lottery:1",
+        "cpu-sched-lottery:6",
+        "cpu-sched-lottery:8",
+        "cpu-sched-lottery:2"
+      ],
+      "scores": [
+        29.456759,
+        28.845466,
+        25.14601,
+        25.124037,
+        24.846352
+      ],
+      "ms": 0.66
+    },
+    {
+      "id": "partial-tickets+ticket-lock",
+      "search_text": "What do lottery tickets mean for CPU allocation and how do ticket locks use turn numbers?",
+      "ranked": [
+        "cpu-sched-lottery:3",
+        "cpu-sched-lottery:1",
+        "cpu-sched-lottery:6",
+        "cpu-sched-lottery:8",
+        "cpu-sched-lottery:2"
+      ],
+      "scores": [
+        29.456759,
+        28.845466,
+        25.14601,
+        25.124037,
+        24.846352
+      ],
+      "ms": 0.57
+    },
+    {
+      "id": "both-convoy+fifo",
+      "search_text": "What is the FIFO convoy effect and how can FIFO replacement cause more page faults with more memory?",
+      "ranked": [
+        "vm-beyondphys-policy:5",
+        "cpu-sched:3",
+        "vm-beyondphys-policy:20",
+        "vm-beyondphys-policy:8",
+        "vm-beyondphys-policy:10"
+      ],
+      "scores": [
+        29.78707,
+        26.055124,
+        24.646862,
+        23.450526,
+        22.459264
+      ],
+      "ms": 0.91
+    },
+    {
+      "id": "partial-convoy+fifo",
+      "search_text": "What is the FIFO convoy effect and how can FIFO replacement cause more page faults with more memory?",
+      "ranked": [
+        "cpu-sched:3",
+        "cpu-sched:15",
+        "cpu-sched:14",
+        "cpu-sched:9",
+        "cpu-sched:5"
+      ],
+      "scores": [
+        26.055124,
+        16.707754,
+        12.254729,
+        10.785645,
+        8.098423
+      ],
+      "ms": 0.75
+    },
+    {
+      "id": "both-wait+join",
+      "search_text": "How can a parent wait for a child process and which API waits for a POSIX thread?",
+      "ranked": [
+        "cpu-api:3",
+        "cpu-api:10",
+        "cpu-api:13",
+        "cpu-api:4",
+        "cpu-api:2"
+      ],
+      "scores": [
+        26.72888,
+        25.498244,
+        24.886555,
+        23.626138,
+        23.51074
+      ],
+      "ms": 0.98
+    },
+    {
+      "id": "partial-wait+join",
+      "search_text": "How can a parent wait for a child process and which API waits for a POSIX thread?",
+      "ranked": [
+        "cpu-api:3",
+        "cpu-api:10",
+        "cpu-api:13",
+        "cpu-api:4",
+        "cpu-api:2"
+      ],
+      "scores": [
+        26.72888,
+        25.498244,
+        24.886555,
+        23.626138,
+        23.51074
+      ],
+      "ms": 0.94
+    },
+    {
+      "id": "both-leak+dirty",
+      "search_text": "Why does forgetting to free heap memory hurt and why is a dirty page expensive to evict?",
+      "ranked": [
+        "vm-beyondphys-policy:14",
+        "vm-api:6",
+        "vm-beyondphys-policy:0",
+        "vm-api:5",
+        "vm-beyondphys-policy:5"
+      ],
+      "scores": [
+        27.117828,
+        18.862772,
+        16.581154,
+        14.074813,
+        12.830185
+      ],
+      "ms": 0.82
+    },
+    {
+      "id": "partial-leak+dirty",
+      "search_text": "Why does forgetting to free heap memory hurt and why is a dirty page expensive to evict?",
+      "ranked": [
+        "vm-api:6",
+        "vm-api:5",
+        "vm-api:7",
+        "vm-api:8",
+        "vm-api:4"
+      ],
+      "scores": [
+        18.862772,
+        14.074813,
+        11.721823,
+        11.584184,
+        10.378605
+      ],
+      "ms": 0.89
+    },
+    {
+      "id": "both-affinity+asid",
+      "search_text": "Why does CPU affinity help caches and how do ASIDs distinguish cached translations?",
+      "ranked": [
+        "cpu-sched-multi:6",
+        "vm-tlbs:9",
+        "cpu-sched-multi:15",
+        "vm-tlbs:3",
+        "cpu-sched-multi:7"
+      ],
+      "scores": [
+        17.945603,
+        17.161475,
+        17.150167,
+        14.503599,
+        14.380128
+      ],
+      "ms": 0.45
+    },
+    {
+      "id": "partial-affinity+asid",
+      "search_text": "Why does CPU affinity help caches and how do ASIDs distinguish cached translations?",
+      "ranked": [
+        "cpu-sched-multi:6",
+        "cpu-sched-multi:15",
+        "cpu-sched-multi:7",
+        "cpu-sched-multi:2",
+        "cpu-sched-multi:8"
+      ],
+      "scores": [
+        17.945603,
+        17.150167,
+        14.380128,
+        13.973025,
+        13.479503
+      ],
+      "ms": 0.5
+    },
+    {
+      "id": "both-seek+boost",
+      "search_text": "Why might a distant disk request starve under SSTF and how can MLFQ prevent starvation?",
+      "ranked": [
+        "file-disks:10",
+        "file-disks:16",
+        "file-disks:11",
+        "cpu-sched-mlfq:3",
+        "file-disks:3"
+      ],
+      "scores": [
+        23.812468,
+        23.260925,
+        20.946734,
+        18.897889,
+        16.518496
+      ],
+      "ms": 0.72
+    },
+    {
+      "id": "partial-seek+boost",
+      "search_text": "Why might a distant disk request starve under SSTF and how can MLFQ prevent starvation?",
+      "ranked": [
+        "file-disks:10",
+        "file-disks:16",
+        "file-disks:11",
+        "file-disks:3",
+        "file-disks:4"
+      ],
+      "scores": [
+        23.812468,
+        23.260925,
+        20.946734,
+        16.518496,
+        15.275141
+      ],
+      "ms": 0.95
+    },
+    {
+      "id": "both-flush+rename",
+      "search_text": "Which call forces file contents to disk and how do I atomically replace the old filename?",
+      "ranked": [
+        "file-intro:14",
+        "file-intro:18",
+        "file-intro:13",
+        "file-intro:25",
+        "file-intro:20"
+      ],
+      "scores": [
+        18.501583,
+        15.285043,
+        14.982827,
+        12.103816,
+        11.031917
+      ],
+      "ms": 0.93
+    },
+    {
+      "id": "partial-flush+rename",
+      "search_text": "Which call forces file contents to disk and how do I atomically replace the old filename?",
+      "ranked": [
+        "file-intro:14",
+        "file-intro:18",
+        "file-intro:13",
+        "file-intro:25",
+        "file-intro:20"
+      ],
+      "scores": [
+        18.501583,
+        15.285043,
+        14.982827,
+        12.103816,
+        11.031917
+      ],
+      "ms": 1.44
+    },
+    {
+      "id": "both-dma+event",
+      "search_text": "How does DMA save CPU time and why does asynchronous I/O matter to an event loop?",
+      "ranked": [
+        "threads-events:9",
+        "threads-events:1",
+        "threads-events:12",
+        "threads-events:7",
+        "file-devices:6"
+      ],
+      "scores": [
+        23.306709,
+        21.678469,
+        20.600072,
+        19.56068,
+        18.430899
+      ],
+      "ms": 1.05
+    },
+    {
+      "id": "partial-dma+event",
+      "search_text": "How does DMA save CPU time and why does asynchronous I/O matter to an event loop?",
+      "ranked": [
+        "file-devices:6",
+        "file-devices:12",
+        "file-devices:13",
+        "file-devices:14",
+        "file-devices:16"
+      ],
+      "scores": [
+        18.430899,
+        12.629386,
+        12.184634,
+        10.846807,
+        10.607679
+      ],
+      "ms": 0.97
+    },
+    {
+      "id": "both-imap+indirect",
+      "search_text": "How does LFS locate a moved inode and what does its indirect pointer reference?",
+      "ranked": [
+        "file-lfs:9",
+        "file-lfs:23",
+        "file-lfs:15",
+        "file-implementation:6",
+        "file-lfs:6"
+      ],
+      "scores": [
+        23.603365,
+        20.910991,
+        20.326353,
+        19.395368,
+        18.058603
+      ],
+      "ms": 1.05
+    },
+    {
+      "id": "partial-imap+indirect",
+      "search_text": "How does LFS locate a moved inode and what does its indirect pointer reference?",
+      "ranked": [
+        "file-lfs:9",
+        "file-lfs:23",
+        "file-lfs:15",
+        "file-lfs:6",
+        "file-lfs:10"
+      ],
+      "scores": [
+        23.603365,
+        20.910991,
+        20.326353,
+        18.058603,
+        16.392383
+      ],
+      "ms": 0.98
+    },
+    {
+      "id": "both-spinning+quantum",
+      "search_text": "Why is spinning costly with one CPU and what goes wrong with a tiny round robin quantum?",
+      "ranked": [
+        "threads-locks:16",
+        "cpu-sched:8",
+        "threads-locks:10",
+        "threads-locks:9",
+        "threads-locks:19"
+      ],
+      "scores": [
+        22.491978,
+        13.924991,
+        13.075954,
+        12.668907,
+        12.293875
+      ],
+      "ms": 1.07
+    },
+    {
+      "id": "partial-spinning+quantum",
+      "search_text": "Why is spinning costly with one CPU and what goes wrong with a tiny round robin quantum?",
+      "ranked": [
+        "threads-locks:16",
+        "threads-locks:10",
+        "threads-locks:9",
+        "threads-locks:19",
+        "threads-locks:15"
+      ],
+      "scores": [
+        22.491978,
+        13.075954,
+        12.668907,
+        12.293875,
+        12.12218
+      ],
+      "ms": 0.91
+    },
+    {
+      "id": "both-scrub+wear",
+      "search_text": "What does disk scrubbing detect and how do SSDs distribute wear?",
+      "ranked": [
+        "file-integrity:2",
+        "file-ssd:4",
+        "file-ssd:18",
+        "file-ssd:17",
+        "file-integrity:11"
+      ],
+      "scores": [
+        13.04891,
+        12.727205,
+        11.732096,
+        11.322651,
+        11.261078
+      ],
+      "ms": 0.46
+    },
+    {
+      "id": "partial-scrub+wear",
+      "search_text": "What does disk scrubbing detect and how do SSDs distribute wear?",
+      "ranked": [
+        "file-integrity:2",
+        "file-integrity:11",
+        "file-integrity:10",
+        "file-integrity:9",
+        "file-integrity:8"
+      ],
+      "scores": [
+        13.04891,
+        11.261078,
+        10.905823,
+        10.553098,
+        9.467045
+      ],
+      "ms": 0.35
+    },
+    {
+      "id": "focus-tickets",
+      "search_text": "In a lottery scheduler what does my fraction of the tickets represent?",
+      "ranked": [
+        "cpu-sched-lottery:1",
+        "cpu-sched-lottery:8",
+        "cpu-sched-lottery:17",
+        "cpu-sched-lottery:2",
+        "cpu-sched-lottery:5"
+      ],
+      "scores": [
+        24.101005,
+        20.808464,
+        20.768879,
+        19.431096,
+        18.002635
+      ],
+      "ms": 0.46
+    },
+    {
+      "id": "decoy-tickets",
+      "search_text": "In a lottery scheduler what does my fraction of the tickets represent?",
+      "ranked": [
+        "threads-locks:9",
+        "threads-locks:8",
+        "threads-locks:18",
+        "threads-locks:10",
+        "threads-locks:16"
+      ],
+      "scores": [
+        7.065096,
+        5.543494,
+        4.513215,
+        4.236375,
+        4.131159
+      ],
+      "ms": 0.37
+    },
+    {
+      "id": "focus-ticket-lock",
+      "search_text": "How do the ticket and turn counters decide who enters a ticket lock next?",
+      "ranked": [
+        "threads-locks:15",
+        "threads-locks:14",
+        "threads-locks:25",
+        "threads-locks:17",
+        "threads-locks:16"
+      ],
+      "scores": [
+        29.260959,
+        28.585974,
+        19.164824,
+        15.301156,
+        13.522745
+      ],
+      "ms": 0.41
+    },
+    {
+      "id": "decoy-ticket-lock",
+      "search_text": "How do the ticket and turn counters decide who enters a ticket lock next?",
+      "ranked": [
+        "cpu-sched-lottery:2",
+        "cpu-sched-lottery:3",
+        "cpu-sched-lottery:17",
+        "cpu-sched-lottery:8",
+        "cpu-sched-lottery:4"
+      ],
+      "scores": [
+        17.430204,
+        17.017371,
+        17.009305,
+        16.068989,
+        14.529822
+      ],
+      "ms": 0.37
+    },
+    {
+      "id": "focus-philosophers",
+      "search_text": "How can all the dining philosophers hold a fork yet nobody can eat?",
+      "ranked": [
+        "threads-sema:13",
+        "threads-sema:14",
+        "threads-sema:19",
+        "threads-sema:18",
+        "threads-sema:5"
+      ],
+      "scores": [
+        32.263603,
+        17.67847,
+        12.580697,
+        10.668287,
+        7.614355
+      ],
+      "ms": 0.41
+    },
+    {
+      "id": "decoy-philosophers",
+      "search_text": "How can all the dining philosophers hold a fork yet nobody can eat?",
+      "ranked": [
+        "cpu-api:1",
+        "cpu-api:12",
+        "cpu-api:10",
+        "cpu-api:7",
+        "cpu-api:13"
+      ],
+      "scores": [
+        10.750363,
+        9.227447,
+        8.690339,
+        8.63637,
+        8.514236
+      ],
+      "ms": 0.35
+    },
+    {
+      "id": "focus-fork",
+      "search_text": "How can I tell whether I'm the parent or the child from fork's return value?",
+      "ranked": [
+        "cpu-api:13",
+        "cpu-api:2",
+        "cpu-api:1",
+        "cpu-api:4",
+        "cpu-api:10"
+      ],
+      "scores": [
+        28.140205,
+        27.931551,
+        26.453371,
+        24.309112,
+        22.564002
+      ],
+      "ms": 0.71
+    },
+    {
+      "id": "decoy-fork",
+      "search_text": "How can I tell whether I'm the parent or the child from fork's return value?",
+      "ranked": [
+        "threads-sema:5",
+        "threads-sema:6",
+        "threads-sema:13",
+        "threads-sema:7",
+        "threads-sema:14"
+      ],
+      "scores": [
+        23.709416,
+        23.452868,
+        13.41373,
+        11.08703,
+        9.780032
+      ],
+      "ms": 0.54
+    },
+    {
+      "id": "focus-join",
+      "search_text": "Which POSIX call lets me wait for a worker thread to finish?",
+      "ranked": [
+        "threads-api:7",
+        "threads-api:4",
+        "threads-api:5",
+        "threads-api:3",
+        "threads-api:1"
+      ],
+      "scores": [
+        15.015744,
+        13.1594,
+        12.91251,
+        11.681194,
+        11.49261
+      ],
+      "ms": 0.39
+    },
+    {
+      "id": "decoy-join",
+      "search_text": "Which POSIX call lets me wait for a worker thread to finish?",
+      "ranked": [
+        "cpu-api:3",
+        "cpu-api:13",
+        "cpu-api:6",
+        "cpu-api:10",
+        "cpu-api:4"
+      ],
+      "scores": [
+        13.888213,
+        11.087802,
+        8.57587,
+        6.754808,
+        6.606798
+      ],
+      "ms": 0.3
+    },
+    {
+      "id": "focus-wait",
+      "search_text": "Both copies print a message after fork. How can I make the parent print last every time?",
+      "ranked": [
+        "cpu-api:13",
+        "cpu-api:4",
+        "cpu-api:3",
+        "cpu-api:1",
+        "cpu-api:2"
+      ],
+      "scores": [
+        32.419048,
+        27.02004,
+        25.349463,
+        24.03483,
+        19.281895
+      ],
+      "ms": 0.49
+    },
+    {
+      "id": "decoy-wait",
+      "search_text": "Both copies print a message after fork. How can I make the parent print last every time?",
+      "ranked": [
+        "threads-api:3",
+        "threads-api:12",
+        "threads-api:7",
+        "threads-api:10",
+        "threads-api:6"
+      ],
+      "scores": [
+        9.44249,
+        9.387065,
+        6.698897,
+        6.25636,
+        5.958035
+      ],
+      "ms": 0.41
+    },
+    {
+      "id": "focus-convoy",
+      "search_text": "What is the convoy effect in FIFO scheduling?",
+      "ranked": [
+        "cpu-sched:3",
+        "cpu-sched:14",
+        "cpu-sched:15",
+        "cpu-sched:5",
+        "cpu-sched:0"
+      ],
+      "scores": [
+        20.45427,
+        13.213003,
+        11.218461,
+        9.981991,
+        5.956877
+      ],
+      "ms": 0.34
+    },
+    {
+      "id": "decoy-convoy",
+      "search_text": "What is the convoy effect in FIFO scheduling?",
+      "ranked": [
+        "vm-beyondphys-policy:8",
+        "vm-beyondphys-policy:5",
+        "vm-beyondphys-policy:11",
+        "vm-beyondphys-policy:6",
+        "vm-beyondphys-policy:10"
+      ],
+      "scores": [
+        9.310548,
+        9.17306,
+        7.423426,
+        7.421467,
+        7.191343
+      ],
+      "ms": 0.28
+    },
+    {
+      "id": "focus-fifo",
+      "search_text": "Can a FIFO cache actually miss more often after I give it more space?",
+      "ranked": [
+        "vm-beyondphys-policy:5",
+        "vm-beyondphys-policy:6",
+        "vm-beyondphys-policy:11",
+        "vm-beyondphys-policy:7",
+        "vm-beyondphys-policy:1"
+      ],
+      "scores": [
+        20.446402,
+        19.065665,
+        17.649723,
+        15.97067,
+        15.596882
+      ],
+      "ms": 0.45
+    },
+    {
+      "id": "decoy-fifo",
+      "search_text": "Can a FIFO cache actually miss more often after I give it more space?",
+      "ranked": [
+        "cpu-sched:3",
+        "cpu-sched:15",
+        "cpu-sched:9",
+        "cpu-sched:14",
+        "cpu-sched:10"
+      ],
+      "scores": [
+        9.183264,
+        7.263762,
+        6.771086,
+        5.313842,
+        3.949534
+      ],
+      "ms": 0.39
+    },
+    {
+      "id": "empty-process",
+      "search_text": null,
+      "ranked": [],
+      "scores": [],
+      "ms": 0.0
+    },
+    {
+      "id": "unread-fork",
+      "search_text": null,
+      "ranked": [],
+      "scores": [],
+      "ms": 0.0
+    }
+  ]
+}
