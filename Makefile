@@ -10,18 +10,18 @@ help: ## Show this help
 
 # ── Setup ─────────────────────────────────────────────────────────────────────
 setup: ## Install all deps, pull Docker images, create .env if missing
+	@if [ ! -f .env ]; then \
+		cp .env.example .env || exit 1; \
+		echo "$(CYAN)▶ Created .env from .env.example — fill in your secrets$(RESET)"; \
+	else \
+		echo "$(CYAN)▶ .env already exists, skipping$(RESET)"; \
+	fi
 	@echo "$(CYAN)▶ Setting up backend…$(RESET)"
 	cd backend && uv sync
 	@echo "$(CYAN)▶ Setting up frontend…$(RESET)"
 	cd frontend && pnpm install
 	@echo "$(CYAN)▶ Pulling Docker images…$(RESET)"
 	docker compose pull
-	@if [ ! -f .env ]; then \
-		cp .env.example .env; \
-		echo "$(CYAN)▶ Created .env from .env.example — fill in your secrets$(RESET)"; \
-	else \
-		echo "$(CYAN)▶ .env already exists, skipping$(RESET)"; \
-	fi
 	@echo "$(CYAN)✓ Setup complete$(RESET)"
 
 # ── Docker (backend + db) ──────────────────────────────────────────────────────
