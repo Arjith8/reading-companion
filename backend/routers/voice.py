@@ -82,12 +82,20 @@ def _finalize_session(session_id: UUID) -> None:
         )
 
 
-def _answer_and_speak(transcript: str, speaker: str, language_code: str) -> tuple[str, bytes]:
+def _answer_and_speak(transcript: str, speaker: str, language_code: str,
+                      completed: list[str], full_book: bool = False) -> tuple[str, bytes] | None:
     # Import lazily so health checks and non-voice routes do not require a key.
-    from routers.chat import _build_context, get_chat_llm, get_query_service
+    from routers.chat import (
+        ChatRequest, _build_context, _supported, get_chat_llm, scoped_query_service, search_book,
+    )
 
-    query_result = get_query_service().run(transcript, top_k=5)
-    context = _build_context(query_result.results)
+    body = ChatRequest(query=transcript, completed_chapters=completed, full_book=full_book)
+    result = search_book(body, scoped_query_service(body))
+    if result is None or not result.results:
+        return None
+    context = _build_context(result.results)
+    if not full_book and not _supported(get_chat_llm(), transcript, context):
+        return None
     response = get_chat_llm().request({
         "messages": [
             {"role": "system", "content": DEFAULT_INSTRUCTIONS},
@@ -115,6 +123,8 @@ async def voice_session(
     """Accept buffered audio turns and return Sarvam STT/chat/TTS results.
 
     Client messages:
+      {"type":"reading.scope", "completed_chapters":["cpu-api"]}
+      {"type":"reading.permission", "approved":true}  # one pending question only
       {"type": "input_audio_buffer.append", "audio": "<base64>"}
       {"type": "input_audio_buffer.commit", "filename": "recording.webm"}
       {"type": "input_text", "text": "..."}
@@ -150,9 +160,22 @@ async def voice_session(
             "type": "conversation.item.input_audio_transcription.completed",
             "transcript": transcript,
         })
-        answer, response_audio = await asyncio.to_thread(
-            _answer_and_speak, transcript, speaker, language_code
+        await answer_turn(transcript)
+
+    completed = []
+    pending = None
+
+    async def answer_turn(question: str, approved: bool = False):
+        nonlocal pending
+        pending = None
+        result = await asyncio.to_thread(
+            _answer_and_speak, question, speaker, language_code, completed, approved
         )
+        if result is None:
+            pending = question
+            await websocket.send_json({"type": "permission_required", "question": question})
+            return
+        answer, response_audio = result
         assistant_turn = await asyncio.to_thread(_insert_turn, session_id, "assistant", response_audio, 24000)
         await websocket.send_json({"type": "response.text.done", "text": answer})
         await websocket.send_json({
@@ -177,14 +200,16 @@ async def voice_session(
                         data.get("content_type", "audio/webm"),
                     )
             elif message_type == "input_text" and data.get("text"):
-                answer, response_audio = await asyncio.to_thread(
-                    _answer_and_speak, data["text"], speaker, language_code
-                )
-                await websocket.send_json({"type": "response.text.done", "text": answer})
-                await websocket.send_json({
-                    "type": "response.audio.done",
-                    "audio": base64.b64encode(response_audio).decode("ascii"),
-                })
+                await answer_turn(data["text"])
+            elif message_type == "reading.scope":
+                from routers.chat import ChatRequest
+                completed = ChatRequest(query="scope", completed_chapters=data["completed_chapters"]).completed_chapters
+                pending = None
+            elif message_type == "reading.permission" and pending:
+                if data.get("approved") is True:
+                    await answer_turn(pending, approved=True)
+                else:
+                    pending = None
             elif message_type == "session.close":
                 break
     except WebSocketDisconnect:

@@ -9,11 +9,11 @@ from pydantic import BaseModel
 from llm_provider.llm_provider_service import LLMProviderService
 
 _SYSTEM_PROMPT = """\
-You are a query optimizer for a semantic search engine over an operating systems textbook.
+You are a query optimizer for a semantic search engine over the reader’s book.
 
 Given the user's raw question, return a concise, keyword-rich rephrasing that:
 - Removes conversational filler ("can you explain", "I want to know", "help me understand")
-- Keeps all technical terms intact (TLB, paging, semaphore, inode, etc.)
+- Keeps names and subject-specific terms intact
 - Is one sentence, no longer than 20 words
 - Returns ONLY the rephrased query, no explanation, no punctuation beyond the sentence itself
 """

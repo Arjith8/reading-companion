@@ -39,6 +39,8 @@ class PDFPlumberParser(PDFParser):
 
                 words = page.extract_words(
                     extra_attrs=["size"],
+                    # OSTEP uses narrow inter-word gaps relative to the body font.
+                    x_tolerance_ratio=0.15,
                     keep_blank_chars=False,
                     use_text_flow=True,
                 )

@@ -2,7 +2,7 @@
 Ingestion script: PDF -> chunks -> Sarvam embeddings -> Qdrant
 
 Usage:
-    uv run python ingest.py
+    uv run --env-file ../.env python ingest.py
 
 Reads QDRANT_URL, QDRANT_API_KEY, and SARVAM_API_KEY from the environment.
 """
@@ -29,7 +29,7 @@ log = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 # Chapter manifest
 # Each entry: (pdf_stem, slug, chapter_num, chapter_title, part)
-# Dialogues are skipped — no meaningful content to retrieve.
+# Use the numbered PDFs in the reader, including the opening and closing dialogues.
 # ---------------------------------------------------------------------------
 CHAPTERS = [
     # ----------------------------------------------------------------
@@ -48,6 +48,8 @@ CHAPTERS = [
     ("virtualization/cpu-sched-mlfq",   "cpu-sched-mlfq",   8,  "Scheduling: Multi-Level Feedback Queue",  "virtualization"),
     ("virtualization/cpu-sched-lottery","cpu-sched-lottery",9,  "Scheduling: Proportional Share",          "virtualization"),
     ("virtualization/cpu-sched-multi",  "cpu-sched-multi",  10, "Multiprocessor Scheduling (Advanced)",    "virtualization"),
+    ("virtualization/cpu-dialogue", "cpu-dialogue", 11, "Summary Dialogue on CPU Virtualization", "virtualization"),
+    ("virtualization/dialogue-vm", "dialogue-vm", 12, "A Dialogue on Memory Virtualization", "virtualization"),
     # Virtualization — Memory
     ("virtualization/vm-intro",           "vm-intro",           13, "The Abstraction: Address Spaces",         "virtualization"),
     ("virtualization/vm-api",             "vm-api",             14, "Interlude: Memory API",                   "virtualization"),
@@ -60,7 +62,7 @@ CHAPTERS = [
     ("virtualization/vm-beyondphys",      "vm-beyondphys",      21, "Beyond Physical Memory: Mechanisms",      "virtualization"),
     ("virtualization/vm-beyondphys-policy","vm-beyondphys-policy",22,"Beyond Physical Memory: Policies",       "virtualization"),
     ("virtualization/vm-complete",        "vm-complete",        23, "Complete Virtual Memory Systems",         "virtualization"),
-    ("virtualization/vmm-intro",          "vmm-intro",          24, "Virtual Machine Monitors",                "virtualization"),
+    ("virtualization/vm-dialogue", "vm-dialogue", 24, "Summary Dialogue on Memory Virtualization", "virtualization"),
 
     # ----------------------------------------------------------------
     # Concurrency
@@ -71,30 +73,34 @@ CHAPTERS = [
     ("concurrency/threads-locks-usage","threads-locks-usage",29, "Lock-based Concurrent Data Structures",    "concurrency"),
     ("concurrency/threads-cv",         "threads-cv",         30, "Condition Variables",                      "concurrency"),
     ("concurrency/threads-sema",       "threads-sema",       31, "Semaphores",                               "concurrency"),
-    ("concurrency/threads-monitors",   "threads-monitors",   32, "Common Concurrency Problems",              "concurrency"),
-    ("concurrency/threads-bugs",       "threads-bugs",       33, "Event-based Concurrency (Advanced)",       "concurrency"),
-    ("concurrency/threads-events",     "threads-events",     34, "Summary Dialogue on Concurrency",          "concurrency"),
+    ("concurrency/threads-bugs", "threads-bugs", 32, "Common Concurrency Problems", "concurrency"),
+    ("concurrency/threads-events", "threads-events", 33, "Event-based Concurrency (Advanced)", "concurrency"),
+    ("concurrency/threads-dialogue", "threads-dialogue", 34, "Summary Dialogue on Concurrency", "concurrency"),
 
     # ----------------------------------------------------------------
     # Persistence
     # ----------------------------------------------------------------
-    ("persistence/file-intro",         "file-intro",         36, "I/O Devices",                              "persistence"),
-    ("persistence/file-devices",       "file-devices",       37, "Hard Disk Drives",                         "persistence"),
-    ("persistence/file-disks",         "file-disks",         38, "Redundant Arrays of Inexpensive Disks",    "persistence"),
-    ("persistence/file-raid",          "file-raid",          39, "Interlude: Files and Directories",         "persistence"),
-    ("persistence/file-ffs",           "file-ffs",           40, "File System Implementation",               "persistence"),
-    ("persistence/file-implementation","file-implementation",41, "Fast File System (FFS)",                   "persistence"),
+    ("persistence/file-devices", "file-devices", 36, "I/O Devices", "persistence"),
+    ("persistence/file-disks", "file-disks", 37, "Hard Disk Drives", "persistence"),
+    ("persistence/file-raid", "file-raid", 38, "Redundant Arrays of Inexpensive Disks", "persistence"),
+    ("persistence/file-intro", "file-intro", 39, "Interlude: Files and Directories", "persistence"),
+    ("persistence/file-implementation", "file-implementation", 40, "File System Implementation", "persistence"),
+    ("persistence/file-ffs", "file-ffs", 41, "Fast File System (FFS)", "persistence"),
     ("persistence/file-journaling",    "file-journaling",    42, "Journaling (or Write-Ahead Logging)",      "persistence"),
     ("persistence/file-lfs",           "file-lfs",           43, "Log-structured File System (LFS)",         "persistence"),
     ("persistence/file-ssd",           "file-ssd",           44, "Flash-based SSDs",                         "persistence"),
     ("persistence/file-integrity",     "file-integrity",     45, "Data Integrity and Protection",            "persistence"),
+    ("persistence/file-dialogue", "file-dialogue", 46, "Summary Dialogue on Persistence", "persistence"),
+    ("persistence/dialogue-distribution", "dialogue-distribution", 47, "A Dialogue on Distribution", "persistence"),
     ("persistence/dist-intro",         "dist-intro",         48, "Distributed Systems",                      "persistence"),
     ("persistence/dist-nfs",           "dist-nfs",           49, "Sun's Network File System (NFS)",          "persistence"),
     ("persistence/dist-afs",           "dist-afs",           50, "The Andrew File System (AFS)",             "persistence"),
+    ("persistence/dist-dialogue", "dist-dialogue", 51, "Summary Dialogue on Distribution", "persistence"),
 
     # ----------------------------------------------------------------
     # Security
     # ----------------------------------------------------------------
+    ("security/dialogue-security", "dialogue-security", 52, "A Dialogue on Security", "security"),
     ("security/security-intro",        "security-intro",        53, "A Dialogue on Security",                "security"),
     ("security/security-authentication","security-authentication",54,"Authentication",                       "security"),
     ("security/security-access",       "security-access",       55, "Access Control",                        "security"),
@@ -112,7 +118,7 @@ def build_services() -> tuple[PDFService, ChunkerService, EmbedderService, Qdran
 
     llm_service = LLMProviderService(
         provider=SarvamProvider(),
-        model_uri="embeddinggemma-2",
+        model_uri=os.environ.get("SARVAM_EMBED_MODEL", "embeddinggemma-2"),
     )
     embed_service = EmbedderService(embedder=SarvamEmbedder(llm_service))
 
@@ -125,6 +131,8 @@ def insert_chunks(store: QdrantStore, records: list[ChunkRecord], embeddings: li
 
 def run() -> None:
     pdf_service, chunk_service, embed_service, vector_store = build_services()
+
+    vector_store.ensure_filter_indexes()
 
     for pdf_stem, slug, chapter_num, chapter_title, part in CHAPTERS:
         if vector_store.has_chapter(slug):
