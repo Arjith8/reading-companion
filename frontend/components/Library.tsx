@@ -1,6 +1,7 @@
 "use client";
 
 import { useAccount, useSyncStatus } from "./ReaderSession";
+import PaperLibrary from "./paper/PaperLibrary";
 import ReadingGoal from "./ReadingGoal";
 import PersonalLibrary from "./PersonalLibrary";
 import Link from "next/link";
@@ -71,6 +72,7 @@ export default function Library() {
           </p>
         )}
         <ReadingGoal />
+        <PaperLibrary add={() => setAdding(true)} />
         <PersonalLibrary adding={adding} close={() => setAdding(false)} />
         <Link
           href="/chat/ostep"

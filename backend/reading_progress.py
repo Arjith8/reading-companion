@@ -54,11 +54,34 @@ class Plan(StrictState):
     shown: bool
     met: bool
     history: list[Day] = Field(max_length=31)
+    paper: dict[Annotated[str, Field(pattern=r"^[a-f0-9]{32}$")], Annotated[int, Field(ge=1, le=999)]] = Field(default_factory=dict)
     time: dict[Annotated[str, Field(pattern=r"^(sample|[a-f0-9]{64}):[0-9]+:[0-9]+$")], Seconds]
+
+
+class PaperNote(StrictState):
+    id: str = Field(pattern=r"^[a-f0-9]{32}$")
+    page: Positive
+    at: Timestamp
+    quote: str = Field(max_length=2000)
+    note: str = Field(max_length=2000)
+    question: str = Field(max_length=500)
+    reviewed: Timestamp = 0
+
+
+class PaperBook(StrictState):
+    title: str = Field(max_length=200)
+    author: str = Field(max_length=120)
+    isbn: str = Field(pattern=r"^(?:97[89][0-9]{10}|[0-9]{9}[0-9X])?$")
+    pages: Positive | None = None
+    page: Positive
+    savedAt: Timestamp
+    notes: list[PaperNote] = Field(max_length=1000)
+    deleted: bool = False
 
 
 # The allowlist excludes conversations, the personal book library and account state.
 types = {
+    "paper": TypeAdapter(PaperBook),
     "position": TypeAdapter(Bookmark),
     "pace": TypeAdapter(list[Seconds | None]),
     "highlights": TypeAdapter(list[Mark]),
@@ -68,7 +91,7 @@ types = {
     "lastVisit": TypeAdapter(Timestamp),
 }
 keys = re.compile(
-    r"ostep_(progress|finishedAt)|reading:(streak|lastVisit)|"
+    r"ostep_(progress|finishedAt)|reading:(streak|lastVisit)|reading:paper:[a-f0-9]{32}|"
     r"reading:(?:sample|[a-f0-9]{64}):(position|highlights|pace:[1-9][0-9]{0,6})|"
     r"reading:[a-f0-9]{64}:(progress|finishedAt)"
 )
@@ -86,7 +109,12 @@ class SyncRequest(BaseModel):
         for key, value in self.changes.items():
             if not keys.fullmatch(key):
                 raise ValueError("Unknown progress key.")
-            kind = "pace" if ":pace:" in key else re.split("[:_]", key)[-1]
+            if key.startswith("reading:paper:"):
+                kind = "paper"
+            elif ":pace:" in key:
+                kind = "pace"
+            else:
+                kind = re.split("[:_]", key)[-1]
             types[kind].validate_json(value, strict=True)
         return self
 

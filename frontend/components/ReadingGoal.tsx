@@ -157,7 +157,7 @@ export default function ReadingGoal({ compact = false }: { compact?: boolean }) 
               <p>After three reading days, you’ll get suggestions based on your pace.</p>
             )}
             <p className="text-xs leading-5 text-zinc-600 dark:text-zinc-300">
-              Read for {pageSeconds} active seconds at the red line to count a page once per day.
+              In the PDF, {pageSeconds} active seconds at the reading line count a page once a day. For paper books, enter the pages you read.
               Meet your goal each day to grow your streak. A missed day resets it at midnight.
             </p>
             {error && <p role="alert">{error}</p>}

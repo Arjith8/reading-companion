@@ -3,6 +3,7 @@
 import { profileStorage } from "@/lib/profile";
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { allPaperBooks } from "@/lib/paperStorage";
 import { sample } from "@/lib/book";
 import { readingData, type Position } from "@/lib/reading";
 import { lastVisitKey, returnAfter, takeCelebration } from "@/lib/returnVisit";
@@ -11,7 +12,7 @@ import ReaderDialog from "./ui/ReaderDialog";
 const reader = "/chat/ostep";
 
 export default function WelcomeBack() {
-  const [visit, setVisit] = useState<{ days: number; streak: number; chapter: string; page: number }>();
+  const [visit, setVisit] = useState<{ days: number; streak: number; chapter: string; page: number; target: string }>();
   const initial = useRef(true);
   const router = useRouter();
   const path = usePathname();
@@ -19,18 +20,25 @@ export default function WelcomeBack() {
   useEffect(() => {
     function arrive() {
       if (document.hidden || path === "/account" || (path.startsWith("/chat/") && path !== reader)) return;
+      const saved = readingData<Position | null>(sample, "position", null);
       let days: number;
       try {
         days = returnAfter(profileStorage, Date.now());
+        const paper = allPaperBooks()[0];
+        if (path.startsWith("/paper/")) return;
+        if (paper && path !== reader && paper.savedAt >= (saved?.savedAt ?? 0)) {
+          const streak = days ? 0 : takeCelebration(profileStorage, new Date());
+          if (days || streak) setVisit({ days, streak, chapter: paper.title, page: paper.page, target: "/paper/" + paper.id });
+          return;
+        }
       } catch {
         return; // Accessing profileStorage itself can fail in restricted browsers.
       }
-      const saved = readingData<Position | null>(sample, "position", null);
       if (!saved || !Number.isFinite(saved.offset) || !Number.isInteger(saved.page) || saved.page < 1) return;
       const chapter = sample.parts.flatMap((part) => part.chapters).find((item) => item.id === saved.chapter);
       if (!chapter) return;
       const streak = days ? 0 : takeCelebration(profileStorage, new Date());
-      if (days || streak) setVisit({ days, streak, chapter: chapter.title, page: saved.page });
+      if (days || streak) setVisit({ days, streak, chapter: chapter.title, page: saved.page, target: reader });
     }
 
     function visibility() {
@@ -51,14 +59,15 @@ export default function WelcomeBack() {
   }, [path]);
 
   const streak = visit?.streak;
+  const target = visit?.target ?? reader;
   useEffect(() => {
     if (!streak) return;
     const timer = window.setTimeout(() => {
       setVisit(undefined);
-      if (path !== reader) router.push(reader);
+      if (path !== target) router.push(target);
     }, 4600);
     return () => window.clearTimeout(timer);
-  }, [streak, path, router]);
+  }, [streak, path, router, target]);
 
   if (!visit) return null;
   function dismiss() { setVisit(undefined); }
@@ -73,7 +82,7 @@ export default function WelcomeBack() {
         <p className="proud-caption mt-3 italic" role="status">*cries harder*</p>
         <button className="reader-cta mt-5 w-full" onClick={() => {
           dismiss();
-          if (path !== reader) router.push(reader);
+          if (path !== target) router.push(target);
         }}>Open page {visit.page} now →</button>
         <p className="mt-3 text-xs">Your book opens automatically.</p>
       </ReaderDialog>
@@ -89,7 +98,7 @@ export default function WelcomeBack() {
       <p className="mt-3 text-zinc-600 dark:text-zinc-300">I kept your place in <strong>{visit.chapter}</strong>.</p>
       <button className="reader-cta mt-5 w-full" onClick={() => {
         dismiss();
-        if (path !== reader) router.push(reader);
+        if (path !== target) router.push(target);
       }}>Continue on page {visit.page} →</button>
       <button className="mt-3 px-3 py-1 text-sm hover:underline" onClick={dismiss}>Maybe later</button>
     </ReaderDialog>

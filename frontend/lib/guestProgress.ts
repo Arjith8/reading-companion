@@ -1,3 +1,4 @@
+import { mergePaper } from "./paper";
 import { saveProfileValue } from "./profile";
 import { copyGuestBooks } from "./personalBooks";
 import { mergePlans, streakKey, lastVisitKey } from "./returnVisit";
@@ -9,6 +10,7 @@ export function combine(key: string, guest: string, saved: string | null, base?:
   if (!saved || saved === guest) return guest;
   const before = JSON.parse(saved);
   const incoming = JSON.parse(guest);
+  if (key.startsWith("reading:paper:")) return JSON.stringify(mergePaper(incoming, before));
   if (key === streakKey) return JSON.stringify(mergePlans(incoming, before));
   if (key === lastVisitKey) return String(Math.max(Number(guest), Number(saved)));
   if (key.endsWith(":position")) return (incoming.savedAt ?? 0) >= (before.savedAt ?? 0) ? guest : saved;

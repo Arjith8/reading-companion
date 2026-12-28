@@ -4,10 +4,11 @@ import { useEffect, useRef } from "react";
 import MessageBubble from "./MessageBubble";
 import { suggestions, type Book } from "@/lib/book";
 import { BookOpenIcon } from "@/components/ui/icons";
-import type { ChunkSource, Message } from "@/lib/types";
+import type { Chapter, ChunkSource, Message } from "@/lib/types";
 
 interface Props {
   book: Book;
+  chapters: Chapter[];
   messages: Message[];
   onSource: (source: ChunkSource) => void;
   replying: boolean;
@@ -15,7 +16,7 @@ interface Props {
   onPermission: (message: Message, approved: boolean) => void;
 }
 
-function EmptyState({ book, onSuggest }: Pick<Props, "book" | "onSuggest">) {
+function EmptyState({ book, chapters, onSuggest }: Pick<Props, "book" | "chapters" | "onSuggest">) {
   return (
     <div className="flex min-h-full flex-col items-center justify-center px-4 py-5 text-center md:px-6 md:py-8">
       <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900">
@@ -26,10 +27,10 @@ function EmptyState({ book, onSuggest }: Pick<Props, "book" | "onSuggest">) {
       </h2>
       {book.author && <p className="mt-1 text-sm font-medium">{book.author}</p>}
       <p className="mt-3 max-w-md wrap-anywhere text-sm leading-6 text-zinc-500 dark:text-zinc-400">
-        I’ll search your completed chapters first and ask before looking through the whole book.
+        I’ll search chapters you’ve completed or skimmed. I’ll ask before searching the whole book.
       </p>
       <div className="mt-5 grid w-full max-w-xl gap-2 @lg:grid-cols-2">
-        {suggestions(book).map((text) => (
+        {suggestions(chapters).map((text) => (
           <button
             key={text}
             onClick={() => onSuggest(text)}
@@ -62,7 +63,7 @@ function TypingIndicator() {
   );
 }
 
-export default function MessageList({ book, messages, onSource, replying, onSuggest, onPermission }: Props) {
+export default function MessageList({ book, chapters, messages, onSource, replying, onSuggest, onPermission }: Props) {
   const end = useRef<HTMLDivElement>(null);
   const last = messages.at(-1);
   useEffect(() => {
@@ -71,12 +72,13 @@ export default function MessageList({ book, messages, onSource, replying, onSugg
     }
   }, [last?.id, last?.scanQuestion, last?.role, last?.content, replying]);
 
+  const statuses = new Map(chapters.map(ch => [ch.id, ch.status]));
   const empty = messages.length === 0 && !replying;
 
   if (empty) {
     return (
       <div className="@container min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        <EmptyState book={book} onSuggest={onSuggest} />
+        <EmptyState book={book} chapters={chapters} onSuggest={onSuggest} />
       </div>
     );
   }
@@ -86,7 +88,7 @@ export default function MessageList({ book, messages, onSource, replying, onSugg
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 md:px-6">
         {messages.map((message) => (
           <div key={message.id}>
-            <MessageBubble message={message} onSource={onSource} />
+            <MessageBubble message={message} statuses={statuses} onSource={onSource} />
             {message.scanQuestion && (
               <div className="mt-3 ml-11 flex flex-wrap gap-2 text-sm">
                 <button

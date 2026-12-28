@@ -38,6 +38,7 @@ interface ReadingPlan {
   met: boolean;
   history: DailyResult[];
   time: Record<string, number>;
+  paper?: Record<string, number>;
 }
 
 export function validGoal(n: number) {
@@ -61,6 +62,7 @@ function load(storage: VisitStore, date: number): ReadingPlan {
     date: data.date, goal: validGoal(data.goal) ? data.goal : 1,
     nextGoal: validGoal(data.nextGoal) ? data.nextGoal : undefined,
     count: data.count, shown: data.shown === true, met: data.met === true || legacy,
+    paper: data.paper,
     time: data.time && typeof data.time === "object" ? data.time : {},
     history: Array.isArray(data.history) ? data.history : [],
   };
@@ -78,7 +80,8 @@ function load(storage: VisitStore, date: number): ReadingPlan {
 }
 
 function pagesRead(plan: ReadingPlan) {
-  return Object.values(plan.time).filter((seconds) => seconds >= pageSeconds).length;
+  const digital = Object.values(plan.time).filter((seconds) => seconds >= pageSeconds).length;
+  return digital + Object.values(plan.paper ?? {}).reduce((total, pages) => total + pages, 0);
 }
 
 function save(storage: VisitStore, plan: ReadingPlan) {
@@ -126,6 +129,15 @@ export function setPageGoal(storage: VisitStore, now: Date, pages: number) {
   return plan.nextGoal !== undefined;
 }
 
+// Use the reader’s confirmed daily total. Moving a bookmark never earns pages.
+export function confirmPaperPages(storage: VisitStore, now: Date, id: string, total: number) {
+  if (!/^[a-f0-9]{32}$/.test(id) || !validGoal(total)) throw new RangeError("Enter 1 to 999 pages.");
+  const plan = load(storage, localDay(now));
+  if ((plan.paper?.[id] ?? 0) >= total) return;
+  plan.paper = { ...plan.paper, [id]: total };
+  save(storage, plan);
+}
+
 export function addReadingTime(storage: VisitStore, now: Date, seconds: number, page: string) {
   if (!Number.isFinite(seconds) || seconds <= 0) return false;
   const plan = load(storage, localDay(now));
@@ -155,7 +167,11 @@ export function mergePlans(guest: ReadingPlan, account: ReadingPlan): ReadingPla
   const older = newer === guest ? account : guest;
   const history = new Map<number, DailyResult>();
   const time = { ...newer.time };
+  const paper = { ...newer.paper };
   if (older.date === newer.date) {
+    for (const [book, pages] of Object.entries(older.paper ?? {})) {
+      paper[book] = Math.max(paper[book] ?? 0, pages);
+    }
     for (const [key, seconds] of Object.entries(older.time)) {
       time[key] = Math.max(time[key] ?? 0, seconds);
     }
@@ -168,7 +184,7 @@ export function mergePlans(guest: ReadingPlan, account: ReadingPlan): ReadingPla
       met: record.met || !!previous?.met, pages: Math.max(record.pages, previous?.pages ?? 0),
     });
   }
-  const merged = { ...newer, time, history: Array.from(history.values()).sort((a, b) => a.date - b.date) };
+  const merged = { ...newer, time, paper, history: Array.from(history.values()).sort((a, b) => a.date - b.date) };
   merged.met ||= (older.date === newer.date && older.met) || pagesRead(merged) >= merged.goal;
   let count = merged.met ? 1 : 0;
   for (let date = merged.date - 1; history.get(date)?.met; date--) count++;

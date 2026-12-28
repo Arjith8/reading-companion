@@ -6,6 +6,14 @@ Students reading a technical textbook can work through a difficult line in their
 
 [Watch the 15-second demo](frontend/public/demo/Reading-Companion-15s.mp4) · [Submission checklist](HACKATHON_COMPLIANCE.md) · [Test results](backend/evaluation/README.md)
 
+## Reading Companion promo
+
+[Watch the 75-second promo](frontend/public/demo/Reading-Companion-Promo.mp4) · [English subtitles](demo/Reading-Companion-Promo.srt) · [Play locally](http://localhost:3000/demo/Reading-Companion-Promo.mp4)
+
+Start with a difficult line in the PDF. Translate it, listen, ask a question and follow the citation. At **00:24**, review a note, find skimmed pages and try a quiz. At **00:41**, switch to a paper book, scan a passage and leave a question for the cat to ask next time. At **00:57**, see guest progress transfer, goal suggestions and a one-page restart.
+
+The edit combines browser footage with animated titles, English captions, synthetic narration and an original score. Practice questions and reading histories use sample data. The printed river spread is an illustration created for the promo, and its text was read by the on-device scanner.
+
 ## Agent Vector’s review
 
 [Watch the narrated walkthrough](frontend/public/demo/Agent-Vector-Review.mp4) · [Subtitle file](demo/Agent-Vector-Review.srt) · [Play locally](http://localhost:3000/demo/Agent-Vector-Review.mp4)
@@ -74,9 +82,17 @@ Guest reading stays in this browser. For a signed-in reader, PostgreSQL saves th
 
 The reader saves locally first. It sends changed entries after about five seconds of activity and sooner for notes and chapter status. It tries to flush on hide, page exit and logout. Failed writes remain queued for retry on reconnect or the next sign-in in this browser. Open the library or refocus the tab to fetch other devices’ changes. When both readers move, the more recent saved position wins. The current viewport stays in place until the next open. Allow pending changes to finish before clearing browser data.
 
+## Paper books
+
+In **Your books**, choose **Add a paper book** or **+**. Enter a title and your current page. You can also photograph an English cover or scan the ISBN barcode. Check the suggested details before saving. **Look up** sends the ISBN to Open Library.
+
+Use **Save my place** when you put the book down. Enter the page to resume on and optionally the total number of distinct pages read in this book today. Each book contributes its highest confirmed total that day to your shared goal. Saving the bookmark alone earns no pages. Type or dictate a thought and optionally write a question. When you reopen the book the cat asks a question and keeps your answer hidden until you reveal it.
+
+**Scan or type a passage** lets you save lines from a different page while keeping your bookmark. Photos are processed in the browser and discarded. Review the English text and trim it to 2,000 characters. Ask about the excerpt, translate it into Hindi or Tamil, or listen to it. These actions send the chosen text and any question to Sarvam. Dictation sends audio and selected vocabulary. Signed-in sync includes paper book details, page, saved text, recall questions, review dates and daily totals. Guests can bring these into an account on sign-in.
+
 ## Personal books
 
-Adding books defaults to off. For a local trial, set `ENABLE_BOOK_UPLOADS=true` in the root `.env` and run `docker compose up -d --build backend`. Open **Your books → +** to add a text-based PDF or UTF-8 TXT file up to 20 MB. Set the flag back to `false` and repeat the command to stop new imports. Previously saved books stay readable.
+File uploads default to off. For a local trial, set `ENABLE_BOOK_UPLOADS=true` in the root `.env` and run `docker compose up -d --build backend`. Open **Your books → +** to add a text-based PDF or UTF-8 TXT file up to 20 MB. Set the flag back to `false` and repeat the command to stop new imports. Previously saved books stay readable.
 
 The API parses one file at a time per worker, with limits of 1,000 pages, 350,000 extracted PDF words, 500 chapters and four million characters. Scans need a text layer. The browser saves the book in IndexedDB and stores reading progress, highlights and chats per book in local storage. Use **Remove** to delete a personal book and its reading history from that browser. Clearing site data also clears the library.
 
@@ -86,9 +102,9 @@ Personal books use local passage ranking. Only selected passages go to chat and 
 
 Open **Daily goal** in Your books or the progress ring in the wide PDF toolbar. Start with one page per day or enter a personal target. After three reading days, the app compares a proposed target to the median of up to seven previous reading days in the last four weeks. If you usually read two pages and enter ten, it suggests three. You can keep ten. After seven full days without a credited page, the cat offers a one-page goal just for today. Taking it restores the usual goal tomorrow.
 
-A page counts once per local day after 30 active seconds at the reading marker, including time accumulated across sessions. Skimming, background tabs, source previews and open dialogs are excluded. The week strip shows pages read with a filled circle for met goals. Meeting the daily target adds one day to your streak. Missing a day resets it. After a win, edits apply tomorrow. Past streaks carry over without made-up page counts. History stays in this browser.
+A PDF page counts once per local day after 30 active seconds at the reading marker, including time accumulated across sessions. Skimming, background tabs, source previews and open dialogs are excluded. The week strip shows pages read with a filled circle for met goals. Meeting the daily target adds one day to your streak. Missing a day resets it. After a win, edits apply tomorrow. Past streaks carry over without made-up page counts. Signed-in readers also sync this history.
 
-After **seven consecutive goal days**, the [proud cat](frontend/public/bookcat-proud.gif) appears once per streak on your next visit or book opening. The cat cries happy tears, then opens your saved PDF page automatically. Both mascot animations run at an average of 24 fps, with a static image for reduced motion.
+After **seven consecutive goal days**, the [proud cat](frontend/public/bookcat-proud.gif) appears once per streak on your next visit or book opening. The cat cries happy tears, then opens your latest bookmark automatically. Both mascot animations run at an average of 24 fps, with a static image for reduced motion.
 
 After ten full days away, readers with a saved bookmark see an [animated reading cat](frontend/public/bookcat.gif). **Continue** opens the saved page. **Maybe later**, the close button and Escape dismiss the greeting. A new visit restarts the ten-day counter. The timestamp stays in this browser and reduced-motion mode uses a still image.
 
@@ -102,7 +118,7 @@ After ten full days away, readers with a saved bookmark see an [animated reading
 - Choose **Note** and speak for up to 30 seconds. Edit the draft, save it and reopen **Highlights**. Dictate uses the selected text for vocabulary. The chat microphone uses Saaras.
 - Open **Scan lab**, select the table and ask which layout reads fastest. **View source** returns to that region. The original one-page exercise and its Document AI results are bundled. The refresh button parses the same sample again.
 - Finish a main chapter at reading pace to unlock **Quiz** and **Revise**. Under Revise, listen to a question, speak your answer, edit it and check the feedback. The tutor uses the current card and asks a follow-up question.
-- Chat merges semantic and keyword results within the completed chapters. Prism checks support and the chat model reviews uncertain cases with exact quotes. If the evidence is incomplete, the reader requests permission to search the book for that question. Selecting text supplies that specific excerpt directly.
+- Chat merges semantic and keyword results across completed and Quick Scan chapters. Citations follow chapter, page and passage order. Green means completed, blue means Quick Scan, and amber marks unread or in-progress chapters. Prism checks support and the chat model reviews uncertain cases with exact quotes. If the evidence is incomplete, the reader requests permission to search the book for that question. Selecting text supplies that specific excerpt directly.
 
 ## If a service is unavailable
 

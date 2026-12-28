@@ -1,4 +1,5 @@
-import { completedChapters } from "./storage";
+import { searchableInChat } from "./chat";
+import { loadProgress } from "./storage";
 import { sample, selectExcerpts, type Book } from "./book";
 import type { ChunkSource, Reply } from "./types";
 
@@ -16,8 +17,14 @@ export async function fetchAssistantReply(
 ): Promise<Reply> {
   const body: Record<string, unknown> = { query: prompt, top_k: 5 };
   body.book_title = book.title;
-  const completed = completedChapters(book);
-  body.completed_chapters = book.id === sample.id ? completed.map((ch) => ch.slug) : [];
+  const parts = loadProgress(book.id, book.parts);
+  const eligible = parts.map(part => ({
+    ...part, chapters: part.chapters.filter(searchableInChat),
+  }));
+  // This wire field carries the chat allowlist. Study requests still require completion.
+  body.completed_chapters = book.id === sample.id
+    ? eligible.flatMap(part => part.chapters).map(ch => ch.slug).filter(Boolean)
+    : [];
   body.full_book = fullBook;
   const chapter = book.parts.flatMap((part) => part.chapters)
     .find((item) => item.id === focusChapterId);
@@ -29,13 +36,7 @@ export async function fetchAssistantReply(
       content: passage.text,
     }];
   } else if (book.id !== sample.id) {
-    const local = fullBook ? book : {
-      ...book,
-      parts: book.parts.map((part) => ({
-        ...part,
-        chapters: part.chapters.filter((ch) => completed.some((done) => done.id === ch.id)),
-      })),
-    };
+    const local = fullBook ? book : { ...book, parts: eligible };
     const passages = selectExcerpts(local, prompt, fullBook ? undefined : focusChapterId);
     if (!passages.length) return { content: "No passages found.", sources: [], needsPermission: !fullBook };
     body.excerpts = passages;

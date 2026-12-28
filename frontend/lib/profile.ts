@@ -9,7 +9,7 @@ export function profileKey(key: string) {
   return prefix + key;
 }
 
-export const progressKey = /^(?:ostep_(?:progress|finishedAt)|reading:(?:streak|lastVisit)|reading:(?:sample|[a-f0-9]{64}):(?:position|highlights|pace:\d+|progress|finishedAt))$/;
+export const progressKey = /^(?:ostep_(?:progress|finishedAt)|reading:(?:streak|lastVisit|paper:[a-f0-9]{32})|reading:(?:sample|[a-f0-9]{64}):(?:position|highlights|pace:\d+|progress|finishedAt))$/;
 
 export function saveProfileValue(prefix: string, key: string, value: string) {
   const previous = localStorage.getItem(prefix + key);

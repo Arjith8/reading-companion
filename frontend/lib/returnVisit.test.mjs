@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { tryOnePageToday, mergePlans, addReadingTime, getPlan, goalAdvice, returnAfter, setPageGoal, streakKey, takeCelebration } from "./returnVisit.ts";
+import { confirmPaperPages, tryOnePageToday, mergePlans, addReadingTime, getPlan, goalAdvice, returnAfter, setPageGoal, streakKey, takeCelebration } from "./returnVisit.ts";
 
 const day = 86400000;
 
@@ -176,4 +176,32 @@ test("sign-in merges reading days without double counting pages or dropping the 
   assert.equal(merged.goal, 2);
   assert.deepEqual(merged.time, { a: 30, b: 30 });
   assert.deepEqual(mergePlans(getPlan(guest, date(2)), merged), merged);
+});
+
+test("paper confirmations share goals with the reader without inventing active time", () => {
+  const store = history();
+  const id = "a".repeat(32);
+  const second = "b".repeat(32);
+  setPageGoal(store, date(1), 5);
+  confirmPaperPages(store, date(1), id, 2);
+  confirmPaperPages(store, date(1), id, 2);
+  confirmPaperPages(store, date(1), id, 1);
+  const earlier = getPlan(store, date(1));
+  assert.equal(earlier.pages, 2);
+  assert.deepEqual(earlier.time, {});
+  confirmPaperPages(store, date(1), id, 3);
+  confirmPaperPages(store, date(1), second, 1);
+  assert.equal(getPlan(store, date(1)).met, false);
+  addReadingTime(store, date(1), 30, "sample:1:1");
+  const today = getPlan(store, date(1));
+  assert.equal(today.pages, 5);
+  assert.equal(today.count, 1);
+  assert.equal(getPlan(store, date(2)).pages, 0);
+  assert.equal(getPlan(store, date(2)).history[0].pages, 5);
+  assert.throws(() => confirmPaperPages(store, date(2), id, -1));
+  assert.throws(() => confirmPaperPages(store, date(2), id, 1.5));
+  const merged = mergePlans(earlier, today);
+  assert.equal(merged.paper[id], 3);
+  assert.equal(merged.paper[second], 1);
+  assert.equal(merged.count, 1);
 });

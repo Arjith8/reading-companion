@@ -69,6 +69,8 @@ The [official points page](https://www.sarvam.ai/year-end-hackathon#points) awar
 
 ### Reader integrations and verification
 
+- [Paper reading](README.md#paper-books) uses [Sarvam 105B for passage questions](backend/routers/reader.py), translation, speech and dictation. Chrome checks covered local barcode and printed text recognition, bookmarks, daily credit and recall. The [explanation test](backend/tests/test_reader.py) uses a simulated model response. The [account test](backend/tests/test_accounts.py) verifies text and progress storage in PostgreSQL.
+
 - [Prism](backend/routers/chat.py) checks whether the selected chapters support all parts of a question. The [saved live replay](backend/evaluation/README.md#live-permission-replay) passed all 16 scoped decisions. Separate synthetic cases also passed.
 - [Sarvam Translate](frontend/components/reader/PassageTools.tsx) overlays Hindi and Tamil on PDF passages and pages with read-aloud. Technical tokens are restored after translation. Short chat replies and practice cards share the same translation control.
 - [Document AI](backend/routers/reader.py) extracted regions from an original scanned exercise. Scan lab includes the saved result, a live parse and a citation that focuses the selected region.
@@ -84,6 +86,8 @@ The [15-second walkthrough](frontend/public/demo/Reading-Companion-15s.mp4) show
 - The actual recording shows the preloaded reader. The original scanned exercise is available separately. A live Voice Agents call, hardware microphone and independent reader evaluation are pending.
 
 ## 5. Submission readiness
+
+- [x] [Reading Companion promo](frontend/public/demo/Reading-Companion-Promo.mp4) and [English captions](demo/Reading-Companion-Promo.srt). The 75-second cut covers the PDF and paper reading flows, Scan lab, practice, sync and daily goals. It uses sample practice questions and reading histories, synthetic narration and original music.
 
 - [ ] **Required:** Public GitHub repository URL is final and accessible without credentials.
 - [x] **Required:** README includes project purpose, target user, track, feature overview, Sarvam products used, setup steps, environment variables, and run instructions.
@@ -104,6 +108,7 @@ These are practical best practices derived from the page's “Build. Experiment.
 - [ ] Make the first useful result fast and obvious.
 - [ ] Show a complete, polished happy path with sensible empty, loading, and error states.
 - [x] Quiz favors recently completed chapters. Revise uses flashcards weighted toward older completions. Both skip quick scans, front matter and dialogues.
+- [x] Chat searches completed and Quick Scan chapters. [Source links](frontend/components/chat/MessageBubble.tsx) show reading status and follow book order. Practice still requires completion.
 - [ ] Test with real reading material and at least a few representative users or reading sessions.
 - [x] Hindi and Tamil overlays and audio playback were checked with a long English test passage at 375 × 667. The video demonstrates Hindi.
 - [ ] Verify script quality and code-mixed terms on a physical phone with a fluent reader.

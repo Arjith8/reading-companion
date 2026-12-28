@@ -34,6 +34,7 @@ uv run --env-file ../.env uvicorn main:app --host 127.0.0.1 --port 8000 --reload
 | `GET /books/ostep/{slug}`, `GET /books/ostep/{slug}/pages/{number}` | Page count, aspect ratio, page image and selectable words. PDF pages are numbered from one and word offsets from zero. |
 | `POST /chat` | Streams metadata, source locations and answer tokens. A selected excerpt supplies its own context. Otherwise, the server restricts hybrid search to eligible chapters unless the reader grants one full-book search. |
 | `POST /study`, `POST /reader/recall` | Generate quiz or revision cards for eligible chapters and check an editable recall answer. |
+| `POST /reader/paper/explain` | Explain a supplied paper passage (up to 2,000 characters) or answer a question (up to 500 characters) from those lines. The browser handles photo recognition. |
 | `POST /reader/translate` | Translate English into Hindi or Tamil, preserving protected code and terms. The PDF viewer splits long selections into blocks. |
 | `POST /transcribe`, `POST /reader/dictate`, `POST /transcribe/speak` | Transcribe questions, dictate a note with selected vocabulary, or synthesize audio. |
 | `GET /reader/scan`, `POST /reader/scan/parse`, `POST /reader/scan` | Serve the saved exercise, parse the original exercise using Document AI, or answer from a single region. Live parsing is cached per process. |

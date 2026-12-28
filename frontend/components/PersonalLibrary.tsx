@@ -1,5 +1,6 @@
 "use client";
 
+import AddPaper from "./paper/AddPaper";
 import ReaderDialog from "./ui/ReaderDialog";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -51,20 +52,23 @@ export default function PersonalLibrary({ adding, close }: { adding: boolean; cl
     <>
       {adding && (
         <ReaderDialog title="Add a book" kind="add" close={close}>
-          {enabled ? (
-            <>
-              <label className="block font-semibold" htmlFor="book-file">Add a text-based PDF or UTF-8 TXT file up to 20 MB</label>
-              <p className="my-2 text-xs leading-5">The server extracts text once. This browser saves the book. Signed-in progress and highlights sync to your account. When you use AI tools, relevant passages go to the AI service.</p>
-              <input id="book-file" type="file" accept=".pdf,.txt" disabled={busy}
-                className="max-w-full file:mr-3 file:cursor-pointer file:rounded-lg file:bg-teal-800 file:px-4 file:py-2 file:text-white"
-                onChange={event => {
-                  const file = event.target.files?.[0];
-                  event.target.value = "";
-                  if (file) void add(file);
-                }} />
-            </>
-          ) : <p className="text-sm leading-6">Adding personal books is currently disabled.</p>}
-          {status}
+          <AddPaper close={close} />
+          <div className="mt-6 border-t border-zinc-200 pt-4 dark:border-zinc-700">
+            {enabled ? (
+              <>
+                <label className="block font-semibold" htmlFor="book-file">Add a text-based PDF or UTF-8 TXT file up to 20 MB</label>
+                <p className="my-2 text-xs leading-5">The server extracts text once. This browser saves the book. Signed-in progress and highlights sync to your account. When you use AI tools, relevant passages go to the AI service.</p>
+                <input id="book-file" type="file" accept=".pdf,.txt" disabled={busy}
+                  className="max-w-full file:mr-3 file:cursor-pointer file:rounded-lg file:bg-teal-800 file:px-4 file:py-2 file:text-white"
+                  onChange={event => {
+                    const file = event.target.files?.[0];
+                    event.target.value = "";
+                    if (file) void add(file);
+                  }} />
+              </>
+            ) : <p className="text-sm leading-6">PDF and TXT uploads are currently disabled.</p>}
+            {status}
+          </div>
         </ReaderDialog>
       )}
       {!adding && status}

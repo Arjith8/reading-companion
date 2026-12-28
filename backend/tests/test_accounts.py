@@ -1,5 +1,6 @@
 """Run transaction checks against an isolated schema in a disposable test database."""
 
+import json
 import os
 from unittest import TestCase, skipUnless
 from unittest.mock import patch
@@ -94,6 +95,22 @@ class AccountTests(TestCase):
         self.assertEqual(self.post("forgot-password", email=self.email).status_code, 429)
         self.deliver.assert_not_called()
 
+    def test_paper_books_sync_bookmarks_and_text_only(self):
+        self.register()
+        reader = self.post("login", **self.credentials).json()["id"]
+        key = "reading:paper:" + "a" * 32
+        book = {"title": "A walk", "author": "Jo", "isbn": "", "pages": 142, "page": 17,
+                "savedAt": 500, "notes": [{"id": "b" * 32, "page": 12, "at": 420, "note": "Order",
+                                         "question": "Why?", "quote": "A note.", "reviewed": 0}]}
+        def sync(changes):
+            return self.post("progress", revision=0, account_id=reader, changes=changes)
+
+        self.assertEqual(sync({key: json.dumps({**book, "photo": "image.png"})}).status_code, 422)
+        plan = {"date": 20500, "goal": 2, "count": 1, "shown": False, "met": True,
+                "history": [], "time": {}, "paper": {"a" * 32: 2}}
+        self.assertEqual(sync({key: json.dumps(book), "reading:streak": json.dumps(plan)}).status_code, 200)
+        self.assertEqual(json.loads(sync({}).json()["changes"]["reading:streak"]), plan)
+        self.assertEqual(json.loads(sync({}).json()["changes"][key]), book)
 
     def test_progress_is_private_scoped_and_merges_concurrent_writes(self):
         self.register()

@@ -1,5 +1,6 @@
 """Reader permission decisions, provider contracts and storage-lab regressions."""
 
+import json
 import os
 from unittest import TestCase, skipUnless
 from unittest.mock import Mock, patch
@@ -37,6 +38,21 @@ class ReaderTests(TestCase):
         for question, context, expected in HISTORIES:
             with self.subTest(question=question, expected=expected):
                 self.assertEqual(bool(context) and chat._supported(chat.get_chat_llm(), question, context), expected)
+
+    @patch.object(reader, "get_chat_llm")
+    def test_paper_help_is_scoped_to_one_passage(self, provider):
+        passage = "The river flooded its banks."
+        question = "What happened to the river?"
+        provider.return_value.request.return_value = {
+            "choices": [{"message": {"content": "It overflowed."}}],
+        }
+        result = reader.explain_paper(reader.PaperHelp(passage=passage, question=question))
+        self.assertEqual(result["answer"], "It overflowed.")
+        messages = provider.return_value.request.call_args.args[0]["messages"]
+        self.assertEqual(json.loads(messages[1]["content"]), {"passage": passage, "question": question})
+        with self.assertRaises(HTTPException):
+            reader.explain_paper(reader.PaperHelp(passage="  "))
+        provider.return_value.request.assert_called_once()
 
     @patch.dict("os.environ", SARVAM_API_KEY="test", SARVAM_GATE="prism")
     @patch("routers.chat.httpx.post")

@@ -10,7 +10,8 @@ import Composer from "./Composer";
 import { CloseIcon, MenuIcon } from "@/components/ui/icons";
 import { fetchAssistantReply } from "@/lib/api";
 import { newConversation } from "@/lib/utils";
-import { completedChapters, loadConversations, markChapterStatus, saveConversations } from "@/lib/storage";
+import { loadProgress, loadConversations, markChapterStatus, saveConversations } from "@/lib/storage";
+import { searchableInChat } from "@/lib/chat";
 import type { Book } from "@/lib/book";
 import type { Chapter, Conversation, Message, ChunkSource } from "@/lib/types";
 
@@ -20,7 +21,15 @@ export default function ChatShell({ book }: { book: Book }) {
   const reader = useRef<{ jump: (source: ChunkSource) => void }>(null);
   const [panel, setPanel] = useState<"chat" | "history" | null>(null);
   const chatPane = useRef<HTMLElement>(null);
-  const allChapters = book.parts.flatMap((part) => part.chapters);
+  const [parts, setParts] = useState(book.parts);
+  const allChapters = parts.flatMap((part) => part.chapters);
+
+  useEffect(() => {
+    const refresh = () => setParts(loadProgress(book.id, book.parts));
+    refresh();
+    window.addEventListener("reading-progress", refresh);
+    return () => window.removeEventListener("reading-progress", refresh);
+  }, [book]);
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeId, setActiveId] = useState<string>("");
   const [replying, setReplying] = useState(false);
@@ -109,7 +118,7 @@ export default function ChatShell({ book }: { book: Book }) {
         id: uid(),
         role: "assistant",
         content: chapter
-          ? `Loaded Ch. ${chapter.id} · ${chapter.title}. Chat searches this chapter once it is completed. Use @complete when you're done with it.`
+          ? `Loaded Ch. ${chapter.id} · ${chapter.title}. ${searchableInChat(chapter) ? "Chat can search this chapter." : "Reach the end with a quick scan or finish reading to search this chapter."}`
           : "Chapter not found.",
         source: "Commands",
       };
@@ -174,12 +183,12 @@ export default function ChatShell({ book }: { book: Book }) {
         Boolean(approvedId),
       );
       if (reply.needsPermission) {
-        const hasHistory = completedChapters(book).length > 0;
+        const hasHistory = allChapters.some(searchableInChat);
         const reason = passage
           ? "That passage doesn’t give me enough information."
           : hasHistory
-            ? "I couldn’t find enough information in your completed chapters."
-            : "You haven’t completed any chapters yet.";
+            ? "I couldn’t find enough information in the chapters you’ve read or skimmed."
+            : "You haven’t finished or skimmed any chapters yet.";
         patch(targetId, (c) => ({
           ...c,
           messages: c.messages.map((m) => m.id === assistantId ? {
@@ -308,6 +317,7 @@ export default function ChatShell({ book }: { book: Book }) {
                 if (window.matchMedia("(max-width: 767px)").matches) setPanel(null);
               }}
               book={book}
+              chapters={allChapters}
               messages={active?.messages ?? []}
               replying={replying}
               onSuggest={send}
@@ -319,7 +329,7 @@ export default function ChatShell({ book }: { book: Book }) {
                   patch(active.id, (c) => ({
                     ...c,
                     messages: c.messages.map((m) => m.id === message.id
-                      ? { ...m, content: "I’ll stick to your completed chapters.", scanQuestion: undefined }
+                      ? { ...m, content: "I’ll stick to the chapters you’ve read or skimmed.", scanQuestion: undefined }
                       : m),
                   }));
                 }

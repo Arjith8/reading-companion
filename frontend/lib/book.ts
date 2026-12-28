@@ -1,3 +1,4 @@
+import { searchableInChat } from "./chat";
 import { completedChapters } from "./storage";
 import { parts } from "./chapters";
 import type { Chapter, ChunkSource, Part, StudyMode } from "./types";
@@ -20,8 +21,8 @@ export const sample: Book = {
   parts,
 };
 
-export function suggestions(book: Book) {
-  const chapters = completedChapters(book);
+export function suggestions(allChapters: Chapter[]) {
+  const chapters = allChapters.filter(searchableInChat);
   const first = chapters[0];
   if (!first) return [
     "How does this book introduce its main subject?",
@@ -30,7 +31,7 @@ export function suggestions(book: Book) {
   return [
     `What is the main idea of ${first.title}?`,
     `Explain the key terms in ${first.title}.`,
-    "How do my completed chapters connect?",
+    "How do the chapters I’ve read or skimmed connect?",
     `Give me an example from ${first.title}.`,
   ];
 }

@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, type ReactNode } from "react";
 
 const labels = {
+  paper: "Paper companion",
   add: "Your library",
   goal: "Reading rhythm",
   note: "In the margins",
