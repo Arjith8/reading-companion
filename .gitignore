@@ -9,6 +9,22 @@ frontend/.next/
 frontend/.turbo/
 frontend/tsconfig.tsbuildinfo
 
+# Keep video recordings and exports local
+*.[mM][pP]4
+*.[mM][oO][vV]
+*.[mM]4[vV]
+*.[wW][eE][bB][mM]
+*.[mM][kK][vV]
+*.[aA][vV][iI]
+*.[mM][pP][gG]
+*.[mM][pP][eE][gG]
+*.[wW][mM][vV]
+*.[fF][lL][vV]
+*.[oO][gG][vV]
+*.3[gG][pP]
+# This presentation contains an embedded MP4.
+/demo/Reading-Companion.pptx
+
 # Backend environment and generated files
 backend/.venv/
 backend/__pycache__/
