@@ -1,7 +1,9 @@
 "use client";
 
+import Image from "next/image";
+import { profileStorage } from "@/lib/profile";
 import { useEffect, useState } from "react";
-import { getPlan, goalAdvice, localDay, pageSeconds, setPageGoal, validGoal } from "@/lib/returnVisit";
+import { getPlan, goalAdvice, localDay, pageSeconds, setPageGoal, tryOnePageToday, validGoal } from "@/lib/returnVisit";
 import ReaderDialog from "./ui/ReaderDialog";
 
 type Plan = ReturnType<typeof getPlan>;
@@ -18,7 +20,7 @@ export default function ReadingGoal({ compact = false }: { compact?: boolean }) 
   useEffect(() => {
     function refresh() {
       try {
-        setCurrent(getPlan(localStorage, new Date()));
+        setCurrent(getPlan(profileStorage, new Date()));
       } catch {
         setCurrent(undefined);
       }
@@ -42,16 +44,41 @@ export default function ReadingGoal({ compact = false }: { compact?: boolean }) 
   const goal = current?.goal ?? 1;
   const read = current?.pages ?? 0;
   const streak = current?.count ?? 0;
-  const advice = goalAdvice(current?.history ?? [], value);
+  const restart = current?.returning && validGoal(value) && value > 1;
+  const justToday = !!current?.nextGoal && !current.met && value === goal;
+  const advice = current?.returning ? undefined : goalAdvice(current?.history ?? [], value);
   const percent = Math.min(100, 100 * read / goal);
   const total = `${read} / ${goal}`;
   const label = current?.met ? "Goal met" : "Daily goal";
+
+  function save(onePage = false) {
+    if (justToday && !onePage) {
+      setOpen(false);
+      return;
+    }
+    try {
+      if (onePage) {
+        if (!tryOnePageToday(profileStorage, new Date())) {
+          setError("Your goal changed. Reopen the daily goal to see your progress.");
+          return;
+        }
+        setMessage("Today’s goal is 1 page. Your usual goal resumes tomorrow.");
+      } else {
+        const tomorrow = setPageGoal(profileStorage, new Date(), value);
+        setMessage(`${tomorrow ? "Tomorrow’s" : "Daily"} goal saved: ${pages(value)}.`);
+      }
+      window.dispatchEvent(new Event("reading-goal"));
+      setOpen(false);
+    } catch {
+      setError("Allow storage in this browser to save a goal.");
+    }
+  }
 
   return (
     <>
       <button type="button" aria-haspopup="dialog" aria-label={`Daily goal: ${read} of ${pages(goal)}, ${streak}-day streak`}
         title="Daily page goal" onClick={() => {
-          setDraft(String(current?.nextGoal ?? goal));
+          setDraft(String(current?.met ? current.nextGoal ?? goal : goal));
           setError("");
           setMessage("");
           setOpen(true);
@@ -75,7 +102,7 @@ export default function ReadingGoal({ compact = false }: { compact?: boolean }) 
             </span>
             <span className="text-right">
               <strong className="block text-base tabular-nums">{streak}-day streak</strong>
-              <span className="text-xs underline underline-offset-4">Edit goal</span>
+              <span className="text-xs underline underline-offset-4">{current?.returning && goal > 1 ? "Try 1 page today?" : "Edit goal"}</span>
             </span>
           </>
         )}
@@ -85,15 +112,7 @@ export default function ReadingGoal({ compact = false }: { compact?: boolean }) 
         <ReaderDialog title="Daily reading goal" kind="goal" close={() => setOpen(false)}>
           <form className="space-y-5" onSubmit={(event) => {
             event.preventDefault();
-            if (!validGoal(value)) return;
-            try {
-              const tomorrow = setPageGoal(localStorage, new Date(), value);
-              setMessage(`${tomorrow ? "Tomorrow’s" : "Daily"} goal saved: ${pages(value)}.`);
-              window.dispatchEvent(new Event("reading-goal"));
-              setOpen(false);
-            } catch {
-              setError("Allow storage in this browser to save a goal.");
-            }
+            if (validGoal(value)) save();
           }}>
             <div className="flex items-center justify-between gap-2 font-medium">
               <span>{read} of {pages(goal)} today</span>
@@ -101,19 +120,40 @@ export default function ReadingGoal({ compact = false }: { compact?: boolean }) 
             </div>
             {current && <Week plan={current} />}
             <label className="block font-medium">
-              {current?.met ? "Pages per day starting tomorrow" : "Pages per day"}
+              {current?.met ? "Pages per day starting tomorrow" : current?.nextGoal ? "Today’s goal in pages" : "Pages per day"}
               <input type="number" inputMode="numeric" required min="1" max="999" step="1"
                 value={draft} onChange={(event) => setDraft(event.target.value)}
                 className="mt-2 block w-full rounded-xl border border-zinc-300 bg-white/50 px-4 py-2 font-serif text-3xl tabular-nums dark:border-zinc-600 dark:bg-black/20" />
             </label>
-            {advice ? (
-              <div className="rounded-xl bg-amber-400/15 p-4" aria-live="polite">
-                <p className="leading-6">You usually read <strong>{pages(advice.usual)}</strong> a day, based on your last {advice.days} reading days. Try <strong>{pages(advice.suggested)}</strong> for a small step up.</p>
-                <button type="button" className="mt-2 font-semibold underline underline-offset-4" onClick={() => setDraft(String(advice.suggested))}>
-                  Use {pages(advice.suggested)} a day
-                </button>
+            {!current?.met && current?.nextGoal && (
+              <p className="text-sm">Your usual goal of {pages(current.nextGoal)} a day resumes tomorrow.</p>
+            )}
+            {restart || advice ? (
+              <div className="pace-advice flex items-center gap-3 sm:gap-5" aria-live="polite">
+                <div className="flex aspect-square w-16 shrink-0 items-end self-start overflow-hidden rounded-full bg-amber-100 sm:w-24">
+                  <Image src="/bookcat.png" unoptimized width={200} height={150} alt="Reading cat" className="w-full translate-y-px" />
+                </div>
+                <div className="relative rounded-2xl bg-(--cover) px-4 py-3 text-[#193c35] before:absolute before:top-7 before:-left-1.5 before:size-4 before:rotate-45 before:bg-inherit sm:before:top-10">
+                  <p className="relative leading-6">
+                    {restart ? (
+                      <>Welcome back! There’s nothing to catch up on. How about <strong>one page today</strong>?</>
+                    ) : advice && (
+                      <>
+                        Based on your last {advice.days} reading days, you usually read <strong className="whitespace-nowrap">{pages(advice.usual)}</strong> a day.
+                        {" "}How about <strong className="whitespace-nowrap">{pages(advice.suggested)}</strong>?
+                      </>
+                    )}
+                  </p>
+                  <button type="button" className="mt-2.5 rounded-full border border-teal-900/35 px-3.5 py-2 font-semibold hover:bg-white/50"
+                    onClick={() => {
+                      if (restart && goal > 1) save(true);
+                      else setDraft(String(advice?.suggested ?? 1));
+                    }}>
+                    {restart ? "Try 1 page today" : advice && `Use ${pages(advice.suggested)} a day`}
+                  </button>
+                </div>
               </div>
-            ) : current && current.history.length < 3 && (
+            ) : current && !current.returning && current.history.length < 3 && (
               <p>After three reading days, you’ll get suggestions based on your pace.</p>
             )}
             <p className="text-xs leading-5 text-zinc-600 dark:text-zinc-300">
@@ -122,7 +162,7 @@ export default function ReadingGoal({ compact = false }: { compact?: boolean }) 
             </p>
             {error && <p role="alert">{error}</p>}
             <button className="reader-cta w-full" disabled={!validGoal(value)}>
-              {advice ? `Keep ${pages(value)} a day` : current?.met ? "Save for tomorrow" : "Save goal"}
+              {justToday ? "Done" : advice || restart ? `Keep ${pages(value)} a day` : current?.met ? "Save for tomorrow" : "Save goal"}
             </button>
           </form>
         </ReaderDialog>

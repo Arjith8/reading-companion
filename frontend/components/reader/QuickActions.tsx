@@ -5,13 +5,9 @@ import VoiceRevision from "./VoiceRevision";
 import { useEffect, useRef, useState } from "react";
 import { BookOpenIcon, ChatIcon, ListChecksIcon } from "@/components/ui/icons";
 import { BACKEND_URL } from "@/lib/api";
-import type { Book } from "@/lib/book";
+import { isLesson, practiceRequest, type Book } from "@/lib/book";
 import { completedChapters, loadProgress } from "@/lib/storage";
 import type { Chapter, ChunkSource, StudyCard, StudyMode } from "@/lib/types";
-
-function isLesson(ch: Chapter) {
-  return ch.slug && ch.slug !== "intro" && !/(^|[-_])(dialogue|preface|contents|foreword|toc|appendix|dedication|glossary|index|prologue)([-_]|$)/i.test(ch.slug);
-}
 
 const actions = [
   { id: "quiz", Icon: ListChecksIcon, label: "Quiz", hint: "Test recent chapters" },
@@ -98,9 +94,7 @@ function StudySession({ book, mode, onClose, onSource, onReview, onRevisit }: St
   useEffect(() => {
     const controller = new AbortController();
     async function prepare() {
-      const completed = completedChapters(book)
-        .filter(isLesson)
-        .map(({ slug, finished_at }) => ({ slug, finished_at }));
+      const completed = completedChapters(book).filter(isLesson);
       if (!completed.length) {
         setScans(loadProgress(book.id, book.parts).flatMap(part => part.chapters)
           .filter(ch => isLesson(ch) && ch.status === "quick-scan"));
@@ -109,7 +103,7 @@ function StudySession({ book, mode, onClose, onSource, onReview, onRevisit }: St
       const response = await fetch(`${BACKEND_URL}/study`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mode, completed }),
+        body: JSON.stringify(practiceRequest(book, mode)),
         signal: controller.signal,
       });
       const data = await response.json();

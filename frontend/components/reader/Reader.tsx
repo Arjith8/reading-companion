@@ -47,7 +47,7 @@ export default function Reader({ ref, book, onAsk, replying, onChat, chatOpen }:
   const [showMarks, setShowMarks] = useState(false);
   const [warning, setWarning] = useState("");
   const chapter = chapters.find((item) => item.id === start.chapter) ?? chapters[0];
-  const url = `${BACKEND_URL}/books/ostep/${chapter.slug}`;
+  const url = chapter.pages ? "" : `${BACKEND_URL}/books/ostep/${chapter.slug}`;
 
   function jump(source: ChunkSource) {
     const target = chapters.find((ch) => ch.slug === source.chapter_slug)
@@ -93,6 +93,16 @@ export default function Reader({ ref, book, onAsk, replying, onChat, chatOpen }:
     setShowMarks(false);
     setReviewing(true);
   }
+
+  useEffect(() => {
+    function refresh(event: Event) {
+      if ((event as CustomEvent<string[]>).detail.includes(`reading:${book.id}:highlights`)) {
+        setMarks(readingData<Highlight[]>(book, "highlights", []));
+      }
+    }
+    window.addEventListener("reader-updated", refresh);
+    return () => window.removeEventListener("reader-updated", refresh);
+  }, [book]);
 
   function updateMarks(next: Highlight[]) {
     if (!saveReading(book, "highlights", next)) setWarning("Could not save highlights in this browser.");
@@ -177,9 +187,9 @@ export default function Reader({ ref, book, onAsk, replying, onChat, chatOpen }:
               ))}
             </select>
             <ReadingGoal compact />
-            <button className={action + " shrink-0"} aria-label="Scan lab" onClick={() => setLab(true)}>
+            {!chapter.pages && <button className={action + " shrink-0"} aria-label="Scan lab" onClick={() => setLab(true)}>
               Scan<span className="hidden @lg:inline"> lab</span>
-            </button>
+            </button>}
             <button aria-label={`Highlights (${marks.length})`} aria-expanded={showMarks} onClick={() => setShowMarks(!showMarks)} className={action}>
               <span className="hidden @lg:inline">Highlights </span><span className="@lg:hidden" aria-hidden="true">★ </span>({marks.length})
             </button>
@@ -323,14 +333,16 @@ function ChapterView({ book, chapter, start, url, marks, highlight, activePositi
     }
     setTranslation(entries);
   }
-  const [info, setInfo] = useState<DocumentInfo>();
+  const [info, setInfo] = useState<DocumentInfo | undefined>(() =>
+    chapter.pages ? { pages: chapter.pages.length, ratio: chapter.pages[0].ratio } : undefined
+  );
   const { pane, pages, tail, location, status, warning, zoom, setZoom, setMarker } =
     useReadingTracker(book, start, info?.pages, activePosition, !!citation);
   // Scrolling the marker should not rebuild the PDF's selectable word layers.
   const sheets = useMemo(() => {
     if (!info) return null;
     return Array.from({ length: info.pages }, (_, i) => (
-      <PdfPage key={i} url={url} number={i + 1}
+      <PdfPage key={i} url={url} number={i + 1} local={chapter.pages?.[i]} renderPage={book.renderPage}
         citation={citation?.page === i + 1 ? citation : undefined}
         translation={translation?.find((item) => item.page === i + 1)}
         closeTranslation={() => {
@@ -339,13 +351,14 @@ function ChapterView({ book, chapter, start, url, marks, highlight, activePositi
         }}
         ratio={info.ratio} marks={marks.filter((m) => m.page === i + 1)} />
     ));
-  }, [info, url, marks, citation, translation, pane]);
+  }, [info, url, marks, citation, translation, pane, chapter.pages, book.renderPage]);
   const [failed, setFailed] = useState(false);
   const [selected, setSelected] = useState<Highlight[]>([]);
   const selection = selectionActions(selected);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
+    if (!url) return;
     fetch(url, { signal: controller.signal })
       .then((res) => {
         if (!res.ok) throw new Error("Missing PDF");

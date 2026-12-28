@@ -1,3 +1,4 @@
+import { profileStorage } from "@/lib/profile";
 import type { Book } from "./book";
 import type { ChapterStatus, Conversation, Part } from "./types";
 
@@ -11,7 +12,7 @@ function storageKey(id: string, key: "conversations" | "progress" | "finishedAt"
 export function loadConversations(id: string): Conversation[] {
   if (typeof window === "undefined") return [];
   try {
-    const raw = localStorage.getItem(storageKey(id, "conversations"));
+    const raw = profileStorage.getItem(storageKey(id, "conversations"));
     return raw ? (JSON.parse(raw) as Conversation[]) : [];
   } catch {
     return [];
@@ -20,7 +21,7 @@ export function loadConversations(id: string): Conversation[] {
 
 export function saveConversations(id: string, conversations: Conversation[]): void {
   if (typeof window === "undefined") return;
-  localStorage.setItem(storageKey(id, "conversations"), JSON.stringify(conversations));
+  profileStorage.setItem(storageKey(id, "conversations"), JSON.stringify(conversations));
 }
 
 // ── Chapter progress ─────────────────────────────────────────────────────────
@@ -30,7 +31,7 @@ type ProgressMap = Record<number, ChapterStatus>;
 export function loadProgress(id: string, parts: Part[]): Part[] {
   if (typeof window === "undefined") return parts;
   try {
-    const raw = localStorage.getItem(storageKey(id, "progress"));
+    const raw = profileStorage.getItem(storageKey(id, "progress"));
     if (!raw) return parts;
     const map = JSON.parse(raw) as ProgressMap;
     return parts.map((part) => ({
@@ -47,7 +48,7 @@ export function loadProgress(id: string, parts: Part[]): Part[] {
 
 function finishTimes(id: string): Record<number, number> {
   try {
-    return JSON.parse(localStorage.getItem(storageKey(id, "finishedAt")) ?? "{}") ?? {};
+    return JSON.parse(profileStorage.getItem(storageKey(id, "finishedAt")) ?? "{}") ?? {};
   } catch {
     return {};
   }
@@ -66,7 +67,7 @@ export function completedChapters(book: Book) {
 export function saveProgress(id: string, map: ProgressMap): void {
   if (typeof window === "undefined") return;
   const times = finishTimes(id);
-  const previous = JSON.parse(localStorage.getItem(storageKey(id, "progress")) ?? "{}");
+  const previous = JSON.parse(profileStorage.getItem(storageKey(id, "progress")) ?? "{}");
   const now = Date.now();
   for (const [key, status] of Object.entries(map)) {
     const chapter = Number(key);
@@ -76,8 +77,8 @@ export function saveProgress(id: string, map: ProgressMap): void {
       times[chapter] = previous[chapter] === "completed" ? 0 : now;
     }
   }
-  localStorage.setItem(storageKey(id, "finishedAt"), JSON.stringify(times));
-  localStorage.setItem(storageKey(id, "progress"), JSON.stringify(map));
+  profileStorage.setItem(storageKey(id, "finishedAt"), JSON.stringify(times));
+  profileStorage.setItem(storageKey(id, "progress"), JSON.stringify(map));
   window.dispatchEvent(new Event("reading-progress"));
 }
 
@@ -92,7 +93,7 @@ export function buildProgressMap(loadedParts: Part[]): ProgressMap {
 }
 
 /**
- * Directly sets one chapter's status in localStorage without needing the
+ * Directly sets one chapter's status in profileStorage without needing the
  * full parts tree in memory (used by ChatShell for @complete).
  */
 export function markChapterStatus(
@@ -100,7 +101,7 @@ export function markChapterStatus(
 ): void {
   if (typeof window === "undefined") return;
   try {
-    const raw = localStorage.getItem(storageKey(id, "progress"));
+    const raw = profileStorage.getItem(storageKey(id, "progress"));
     const map: ProgressMap = raw ? (JSON.parse(raw) as ProgressMap) : {};
     if (map[chapterId] === status || (fromReader && map[chapterId] === "completed")) return;
     if (fromReader && map[chapterId] === "quick-scan" && status === "in-progress") return;

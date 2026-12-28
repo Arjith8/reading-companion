@@ -84,6 +84,7 @@ summary::-webkit-details-marker {
 .reader-dialog:is([data-kind="revise"],[data-kind="translate"],[data-kind="scan"]) {
   --cover: #c7eadd;
 }
+.reader-dialog[data-kind="add"] { max-width: 27rem; }
 .reader-dialog[data-kind="delete"] { --cover: #ffdbca; max-width: 26rem; }
 .reader-dialog[data-kind="return"] { max-width: 26rem; --cover: #ffe4a3; }
 .reader-heading {
@@ -112,6 +113,7 @@ summary::-webkit-details-marker {
 }
 .reader-cat { position: absolute; right: 49px; bottom: 0; width: 78px; }
 .reader-heading:has(.reader-cat) { padding-right: 134px; }
+.reader-dialog:has(.pace-advice) .reader-cat { display: none; }
 .reader-eyebrow {
   margin-bottom: 5px;
   color: #386258;

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { addReadingTime, getPlan, goalAdvice, returnAfter, setPageGoal, streakKey, takeCelebration } from "./returnVisit.ts";
+import { tryOnePageToday, mergePlans, addReadingTime, getPlan, goalAdvice, returnAfter, setPageGoal, streakKey, takeCelebration } from "./returnVisit.ts";
 
 const day = 86400000;
 
@@ -58,6 +58,37 @@ test("incomplete days and long absences break the streak", () => {
   assert.equal(takeCelebration(store, date(7)), 0);
   for (let d = 8; d <= 11; d++) addReadingTime(store, date(d), 30, "ch1:1");
   assert.equal(takeCelebration(store, date(21)), 0);
+});
+
+test("a week with no credited pages offers one page today without changing the regular goal", () => {
+  const store = history();
+  setPageGoal(store, date(1), 10);
+  for (let d = 1; d <= 7; d++) {
+    for (let p = 1; p <= 10; p++) addReadingTime(store, date(d), 30, "sample:1:" + p);
+  }
+  for (let d = 8; d <= 14; d++) {
+    addReadingTime(store, date(d), 5, "sample:1:1");
+    assert.equal(getPlan(store, date(d)).returning, false);
+  }
+  const comeback = getPlan(store, date(15));
+  assert.equal(comeback.returning, true);
+  assert.equal(comeback.goal, 10);
+  assert.equal(tryOnePageToday(store, date(15)), true);
+  assert.equal(getPlan(store, date(15)).goal, 1);
+  assert.equal(getPlan(store, date(15)).nextGoal, 10);
+  addReadingTime(store, date(15), 30, "sample:1:1");
+  assert.equal(getPlan(store, date(15)).count, 1);
+  assert.equal(getPlan(store, date(15)).returning, false);
+  assert.equal(getPlan(store, date(16)).goal, 10);
+});
+
+test("a new reader or a page read during the break does not trigger a restart", () => {
+  const store = history();
+  assert.equal(getPlan(store, date(1)).returning, false);
+  addReadingTime(store, date(1), 30, "sample:1:1");
+  assert.equal(getPlan(store, date(9)).returning, true);
+  addReadingTime(store, date(6), 30, "sample:1:2");
+  assert.equal(getPlan(store, date(9)).returning, false);
 });
 
 test("ten proposed pages suggests three for a two-page reader without changing the goal", () => {
@@ -129,4 +160,20 @@ test("old streaks survive the upgrade without adding fictitious pages", () => {
   addReadingTime(store, date(2), 30, "a:1");
   assert.equal(getPlan(store, date(2)).count, 5);
   assert.equal(getPlan(store, date(2)).history.length, 0);
+});
+
+test("sign-in merges reading days without double counting pages or dropping the account goal", () => {
+  const guest = history();
+  const account = history();
+  addReadingTime(guest, date(1), 30, "a");
+  addReadingTime(guest, date(2), 30, "a");
+  setPageGoal(account, date(2), 2);
+  addReadingTime(account, date(2), 30, "a");
+  addReadingTime(account, date(2), 20, "b");
+  addReadingTime(guest, date(2), 30, "b");
+  const merged = mergePlans(getPlan(guest, date(2)), getPlan(account, date(2)));
+  assert.equal(merged.count, 2);
+  assert.equal(merged.goal, 2);
+  assert.deepEqual(merged.time, { a: 30, b: 30 });
+  assert.deepEqual(mergePlans(getPlan(guest, date(2)), merged), merged);
 });

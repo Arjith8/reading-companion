@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field, model_validator
 
 from llm_provider.llm_provider_service import LLMProviderService
 from pdf_parser.source_map import passage_location
-from routers.chat import get_chat_llm
+from routers.chat import Excerpt, get_chat_llm
 from vector_store.qdrant_store import QdrantStore
 
 router = APIRouter(prefix="/study", tags=["study"])
@@ -23,6 +23,7 @@ class Completion(BaseModel):
 
 
 class StudyRequest(BaseModel):
+    excerpts: list[Excerpt] | None = Field(default=None, min_length=1, max_length=3)
     mode: Literal["quiz", "revise"]
     completed: list[Completion] = Field(default_factory=list, max_length=500)
 
@@ -63,6 +64,9 @@ def study_weights(body: StudyRequest) -> dict[str, int]:
 
 
 def study_material(body: StudyRequest, store: QdrantStore | None = None) -> list[dict]:
+    if body.excerpts:
+        local = [item.model_dump(exclude_none=True) for item in body.excerpts]
+        return [local[i % len(local)] for i in range(3)]
     weights = study_weights(body)
     if not weights:
         raise HTTPException(422, "Finish a main chapter to unlock practice.")
@@ -132,7 +136,10 @@ def generate_cards(mode: str, passages: list[dict], llm: LLMProviderService) -> 
                     "chapter_num": passage["chapter_num"], "chapter_title": passage["chapter_title"],
                     "chapter_slug": passage.get("chapter_slug", str(passage["chapter_num"])),
                     "section": passage.get("section"), "score": 1.0,
-                    **passage_location(passage.get("chapter_slug"), passage["content"]),
+                    **(passage_location(passage["chapter_slug"], passage["content"])
+                       if "chapter_slug" in passage else {
+                           key: passage[key] for key in ("page", "word_start", "word_end") if key in passage
+                       }),
                 },
                 "question": card.question, "answer": card.answer,
                 "options": options, "explanation": card.explanation,

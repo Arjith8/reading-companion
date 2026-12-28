@@ -30,12 +30,12 @@ The [README](README.md) covers setup, the user walkthrough and the [Sarvam produ
 - [ ] First-time reader: ask someone to translate a line, save a note, move away and find the passage without showing the recording. Record where they hesitate. Collect fresh questions and check answers, citation support and unsupported claims separately.
 - [ ] Hardware: repeat the overlay and Listen check on a physical phone. Test note dictation, chat and spoken recall using a microphone. Earlier dictation tests used generated speech.
 - [ ] Optional deployed Voice Agent: configure the four server settings described in [setup](README.md#voice-agents), restart the API, check `GET /reader/agent`, then verify a full call and disconnect. The unconfigured endpoint returns disabled.
-- [ ] Release: confirm the deadline and submission format in Discord, registration and team details, repository visibility and shareable demo link. Check textbook and video distribution terms before publishing. Personal uploads remain deferred.
+- [ ] Release: confirm the deadline and submission format in Discord, registration and team details, repository visibility and shareable demo link. Check textbook and video distribution terms before publishing. Keep personal uploads disabled for the demo.
 - [ ] If hosting, set the frontend API URL at build time, allow the HTTPS origin on the API and test PDFs, streaming chat, recording and audio over HTTPS.
 
 ## Product decisions to preserve
 
-- Keep the existing landing colors and typography, centered single CTA, Your books library, preloaded OSTEP and subtle + with a coming-soon notice. Personal book uploads are deferred by request. Future book titles and descriptions should come from the submitted document.
+- Keep the existing landing colors and typography, centered single CTA, Your books library, preloaded OSTEP. Keep the [personal book switch](README.md#personal-books) off by default.
 - Opening the book restores the PDF and adjustable red reading marker. Highlights, conversations, progress and position are browser-local. Sustained reads and quick scans differ. The next arrow unlocks at chapter end.
 - Keep three icon actions with hover hints. Quiz favors recent completions, Revise favors older ones. Both skip quick scans and introductory material. Practice opens over the blurred reader.
 - Chat starts at 40% desktop width or half the phone height. The draggable divider remembers each layout. History and progress live inside chat. Readers can delete chats. Selected passages go directly to chat. Ordinary questions search completed chapters first.

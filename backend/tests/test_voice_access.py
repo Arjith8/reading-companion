@@ -13,7 +13,7 @@ class StoredVoiceTests(IsolatedAsyncioTestCase):
             os.environ.pop("ENABLE_LOCAL_VOICE_SESSIONS", None)
             app = runpy.run_module("main")["app"]
         async with app.router.lifespan_context(app):
-            migrate.assert_not_called()
+            migrate.assert_called_once_with(include_voice=False)
             paths = app.openapi()["paths"]
             self.assertFalse(any(path.startswith("/voice/") for path in paths))
             self.assertIn("/transcribe/speak", paths)
@@ -29,5 +29,5 @@ class StoredVoiceTests(IsolatedAsyncioTestCase):
     async def test_local_opt_in_starts_the_storage_service(self, migrate):
         app = runpy.run_module("main")["app"]
         async with app.router.lifespan_context(app):
-            migrate.assert_called_once()
+            migrate.assert_called_once_with(include_voice=True)
             self.assertIn("/voice/sessions", app.openapi()["paths"])

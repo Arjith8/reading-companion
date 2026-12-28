@@ -1,5 +1,6 @@
 "use client";
 
+import { profileStorage } from "@/lib/profile";
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { sample } from "@/lib/book";
@@ -17,18 +18,18 @@ export default function WelcomeBack() {
 
   useEffect(() => {
     function arrive() {
-      if (document.hidden) return;
+      if (document.hidden || path === "/account" || (path.startsWith("/chat/") && path !== reader)) return;
       let days: number;
       try {
-        days = returnAfter(window.localStorage, Date.now());
+        days = returnAfter(profileStorage, Date.now());
       } catch {
-        return; // Accessing localStorage itself can fail in restricted browsers.
+        return; // Accessing profileStorage itself can fail in restricted browsers.
       }
       const saved = readingData<Position | null>(sample, "position", null);
       if (!saved || !Number.isFinite(saved.offset) || !Number.isInteger(saved.page) || saved.page < 1) return;
       const chapter = sample.parts.flatMap((part) => part.chapters).find((item) => item.id === saved.chapter);
       if (!chapter) return;
-      const streak = days ? 0 : takeCelebration(window.localStorage, new Date());
+      const streak = days ? 0 : takeCelebration(profileStorage, new Date());
       if (days || streak) setVisit({ days, streak, chapter: chapter.title, page: saved.page });
     }
 
@@ -36,7 +37,7 @@ export default function WelcomeBack() {
       if (document.hidden) {
         // Stamp the end of the visit, including long sessions in one tab.
         try {
-          window.localStorage.setItem(lastVisitKey, String(Date.now()));
+          profileStorage.setItem(lastVisitKey, String(Date.now()));
         } catch {
           return;
         }
@@ -67,7 +68,7 @@ export default function WelcomeBack() {
       <ReaderDialog kind="proud" title="Proud of your reading streak" close={dismiss}>
         <p className="reader-eyebrow">{streak} days in a row</p>
         <h2 className="mt-2 font-serif text-[28px] font-semibold leading-tight tracking-tight text-balance">
-          Look at my son. He’s so hardworking!
+          Look at my pupil. They’ve worked so hard!
         </h2>
         <p className="proud-caption mt-3 italic" role="status">*cries harder*</p>
         <button className="reader-cta mt-5 w-full" onClick={() => {
@@ -83,7 +84,7 @@ export default function WelcomeBack() {
     <ReaderDialog kind="return" title="Welcome back" close={dismiss}>
       <p className="reader-eyebrow dark:text-teal-200">{visit.days} days later…</p>
       <h2 className="mt-2 font-serif text-[28px] font-semibold leading-tight tracking-tight text-balance">
-        Oh, so <em>now</em> you remember me?
+        I’m glad you’re back, my pupil!
       </h2>
       <p className="mt-3 text-zinc-600 dark:text-zinc-300">I kept your place in <strong>{visit.chapter}</strong>.</p>
       <button className="reader-cta mt-5 w-full" onClick={() => {

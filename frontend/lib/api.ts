@@ -17,7 +17,7 @@ export async function fetchAssistantReply(
   const body: Record<string, unknown> = { query: prompt, top_k: 5 };
   body.book_title = book.title;
   const completed = completedChapters(book);
-  body.completed_chapters = completed.map((ch) => ch.slug);
+  body.completed_chapters = book.id === sample.id ? completed.map((ch) => ch.slug) : [];
   body.full_book = fullBook;
   const chapter = book.parts.flatMap((part) => part.chapters)
     .find((item) => item.id === focusChapterId);

@@ -91,7 +91,11 @@ function save(storage: VisitStore, plan: ReadingPlan) {
 
 export function getPlan(storage: VisitStore, now: Date) {
   const plan = load(storage, localDay(now));
-  return { ...plan, pages: pagesRead(plan) };
+  const pages = pagesRead(plan);
+  // Count seven complete local days with no credited pages, even if the app was opened.
+  const lastRead = plan.history.findLast(d => d.pages > 0);
+  const returning = !!lastRead && plan.date - lastRead.date > 7 && pages === 0 && !plan.met;
+  return { ...plan, pages, returning };
 }
 
 export function goalAdvice(history: DailyResult[], proposed: number) {
@@ -101,6 +105,15 @@ export function goalAdvice(history: DailyResult[], proposed: number) {
   const usual = Math.round((recent[Math.floor(middle)] + recent[Math.ceil(middle)]) / 2);
   if (proposed <= usual + 1) return;
   return { usual, suggested: usual + 1, days: recent.length };
+}
+
+export function tryOnePageToday(storage: VisitStore, now: Date) {
+  const plan = load(storage, localDay(now));
+  if (plan.met || pagesRead(plan) || plan.goal === 1) return false;
+  plan.nextGoal = plan.nextGoal ?? plan.goal;
+  plan.goal = 1;
+  save(storage, plan);
+  return true;
 }
 
 export function setPageGoal(storage: VisitStore, now: Date, pages: number) {
@@ -133,4 +146,33 @@ export function takeCelebration(storage: VisitStore, now: Date) {
   } catch {
     return 0;
   }
+}
+
+
+// A guest can earn a goal on a day the account missed, and vice versa.
+export function mergePlans(guest: ReadingPlan, account: ReadingPlan): ReadingPlan {
+  const newer = guest.date > account.date ? guest : account;
+  const older = newer === guest ? account : guest;
+  const history = new Map<number, DailyResult>();
+  const time = { ...newer.time };
+  if (older.date === newer.date) {
+    for (const [key, seconds] of Object.entries(older.time)) {
+      time[key] = Math.max(time[key] ?? 0, seconds);
+    }
+  }
+  for (const record of [...older.history, ...newer.history, { ...older, pages: pagesRead(older) }]) {
+    if (record.date >= newer.date || record.date < newer.date - 28) continue;
+    const previous = history.get(record.date);
+    history.set(record.date, {
+      date: record.date, goal: previous?.goal ?? record.goal,
+      met: record.met || !!previous?.met, pages: Math.max(record.pages, previous?.pages ?? 0),
+    });
+  }
+  const merged = { ...newer, time, history: Array.from(history.values()).sort((a, b) => a.date - b.date) };
+  merged.met ||= (older.date === newer.date && older.met) || pagesRead(merged) >= merged.goal;
+  let count = merged.met ? 1 : 0;
+  for (let date = merged.date - 1; history.get(date)?.met; date--) count++;
+  merged.count = Math.max(count, newer.count, older.date === newer.date ? older.count : 0);
+  merged.shown ||= older.date === newer.date && older.shown;
+  return merged;
 }

@@ -1,6 +1,8 @@
+import { profileStorage } from "@/lib/profile";
 import type { Book } from "./book";
 
 export interface Position {
+  savedAt?: number;
   chapter: number;
   page: number;
   offset: number;
@@ -19,9 +21,9 @@ export interface Highlight {
   note?: string;
 }
 
-export function readingData<T>(book: Book, key: "position" | "highlights" | `pace:${number}`, fallback: T): T {
+export function readingData<T>(book: Pick<Book, "id">, key: "position" | "highlights" | `pace:${number}`, fallback: T): T {
   try {
-    const raw = localStorage.getItem(`reading:${book.id}:${key}`);
+    const raw = profileStorage.getItem(`reading:${book.id}:${key}`);
     return raw ? JSON.parse(raw) ?? fallback : fallback;
   } catch {
     return fallback;
@@ -30,7 +32,7 @@ export function readingData<T>(book: Book, key: "position" | "highlights" | `pac
 
 export function saveReading(book: Book, key: "position" | "highlights" | `pace:${number}`, data: Position | Highlight[] | number[]) {
   try {
-    localStorage.setItem(`reading:${book.id}:${key}`, JSON.stringify(data));
+    profileStorage.setItem(`reading:${book.id}:${key}`, JSON.stringify(key === "position" ? { ...data, savedAt: Date.now() } : data));
   } catch {
     return false;
   }

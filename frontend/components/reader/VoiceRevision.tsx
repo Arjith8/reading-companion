@@ -3,8 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ConversationAgent } from "@sarvam/voice-agents-sdk/browser";
 import { BACKEND_URL } from "@/lib/api";
-import type { Book } from "@/lib/book";
-import { completedChapters } from "@/lib/storage";
+import { practiceRequest, type Book } from "@/lib/book";
 import type { StudyCard } from "@/lib/types";
 import { useDictation } from "../chat/useDictation";
 import { button, Listen, request } from "./PassageTools";
@@ -36,9 +35,7 @@ function LiveRevision({ book, close }: { book: Book; close: () => void }) {
     try {
       const [{ ConversationAgent, BrowserAudioInterface, InteractionType }, session] = await Promise.all([
         import("@sarvam/voice-agents-sdk/browser"),
-        request<Session>("agent", {
-          mode: "revise", completed: completedChapters(book).map(({ slug, finished_at }) => ({ slug, finished_at })),
-        }, controller.signal),
+        request<Session>("agent", practiceRequest(book, "revise"), controller.signal),
       ]);
       if (controller.signal.aborted) return;
       const { context, user_identifier, org_id, workspace_id, app_id } = session;

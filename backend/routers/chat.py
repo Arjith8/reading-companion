@@ -47,6 +47,9 @@ Answer the user's question using ONLY the provided context excerpts from the boo
 # ---------------------------------------------------------------------------
 
 class Excerpt(BaseModel):
+    page: int | None = Field(default=None, ge=1)
+    word_start: int | None = Field(default=None, ge=0)
+    word_end: int | None = Field(default=None, ge=0)
     chapter_num: int = Field(ge=1)
     chapter_title: str = Field(max_length=200)
     content: str = Field(min_length=1, max_length=3000)
@@ -314,7 +317,8 @@ def chat(
             "chapter_num": r.chapter_num,
             "section": r.section,
             "score": getattr(r, "score", 1.0),
-            **passage_location(getattr(r, "chapter_slug", None), r.content),
+            **(r.model_dump(include={"page", "word_start", "word_end"}, exclude_none=True)
+               if isinstance(r, Excerpt) else passage_location(r.chapter_slug, r.content)),
         }
         for r in results
     ]

@@ -1,5 +1,6 @@
 "use client";
 
+import { profileStorage } from "@/lib/profile";
 import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { addReadingTime, localDay } from "@/lib/returnVisit";
 import type { Book } from "@/lib/book";
@@ -33,6 +34,10 @@ export function useReadingTracker(book: Book, start: Position, count: number | u
     const key = `pace:${chapter}` as const;
     const dwell = readingData<number[]>(book, key, []);
     let dirty = false;
+    const cached = readingData<Position | null>(book, "position", null);
+    let moved = !cached || (previousStart.current !== start && (
+      cached.chapter !== chapter || cached.page !== start.page || Math.abs(cached.offset - start.offset) > 0.0005
+    ));
     const pending = new Map<number, number>();
     let readingDate = new Date();
     let lastInput = performance.now();
@@ -53,7 +58,7 @@ export function useReadingTracker(book: Book, start: Position, count: number | u
         let changed = false;
         for (const [page, seconds] of pending) {
           const id = [book.id, chapter, page].join(":");
-          if (addReadingTime(window.localStorage, readingDate, seconds, id)) changed = true;
+          if (addReadingTime(profileStorage, readingDate, seconds, id)) changed = true;
         }
         if (changed) window.dispatchEvent(new Event("reading-goal"));
       } catch {
@@ -66,7 +71,8 @@ export function useReadingTracker(book: Book, start: Position, count: number | u
       if (preview) return;
       flushPages();
       lastWrite = performance.now();
-      if (!saveReading(book, "position", positionRef.current)) setWarning(true);
+      if (moved && !saveReading(book, "position", positionRef.current)) setWarning(true);
+      moved = false;
       if (dirty) {
         if (!saveReading(book, key, dwell)) setWarning(true);
         dirty = false;
@@ -83,6 +89,9 @@ export function useReadingTracker(book: Book, start: Position, count: number | u
       if (!viewport?.clientHeight || !layout) return;
       const { page, offset, markerY, end } = locate(layout, viewport.scrollTop, pageCount);
       reachedEnd ||= end;
+      const previous = positionRef.current;
+      moved ||= previous.chapter !== chapter || previous.page !== page ||
+        Math.abs(previous.offset - offset) > 0.0005 || previous.zoom !== zoom || previous.marker !== marker || !!previous.end !== end;
       positionRef.current = { chapter, page, offset, marker, end, zoom };
       const y = markerY / layout.height;
       setLocation((prev) => prev.page === page && prev.end === end && prev.y === y ? prev : { page, end, y });

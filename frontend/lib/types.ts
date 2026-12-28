@@ -1,3 +1,5 @@
+import type { Word } from "./pdfText";
+
 export type Role = "user" | "assistant";
 
 export interface Message {
@@ -18,9 +20,15 @@ export interface Conversation {
 
 export type ChapterStatus = "completed" | "quick-scan" | "in-progress" | "not-started";
 
+export interface BookPage {
+  number: number;
+  ratio: number;
+  words: Word[];
+}
+
 export interface Chapter {
+  pages?: BookPage[];
   slug?: string;
-  text?: string;
   id: number;
   title: string;
   status: ChapterStatus;

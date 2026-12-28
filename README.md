@@ -58,9 +58,33 @@ Use [the environment template](.env.example) for the full list. Set `SARVAM_API_
 
 The frontend uses `NEXT_PUBLIC_BACKEND_URL` at build time and defaults to http://localhost:8000. Live speech, study and chat require the configured services. Use localhost or HTTPS for microphone access.
 
+## Reader accounts and email
+
+Guests can open **Your books** immediately. Open [Sign in](http://localhost:3000/account) from home or the library. Choose **Create an account** and enter your email. Open the one-time email link within 20 minutes to choose a unique username and a password of 12–128 characters. Sign in with either your username or email. **Forgot password?** sends a one-time link and includes the username in the greeting. A successful password reset ends all sessions for that account.
+
+1. In the ignored root `.env`, set `SMTP_USERNAME` to the sender email and `SMTP_PASSWORD` to its app password. For Gmail, the defaults are `SMTP_HOST=smtp.gmail.com` and `SMTP_PORT=587`. Use the app password without formatting spaces. Set `SMTP_FROM` only for a verified sender alias.
+2. Set `WEB_ORIGIN` to the exact browser origin, including the port. The default is `http://localhost:3000`. Use HTTPS and a same-site API for deployment. Set `NEXT_PUBLIC_BACKEND_URL` to the API origin when building the frontend.
+3. Run `docker compose up -d --build backend` from the project root. The API applies the account migration automatically. To test delivery, register from the account page and open the link in a browser. A missing SMTP configuration leaves guest reading available.
+
+**Guest progress** merges into the signed-in profile by default. Keep the checkbox selected on your own browser to carry progress, notes and highlights into your account. The guest copy stays available after you sign out. Chats and files copy locally. Uncheck the box on a shared browser.
+
+### Reading progress across devices
+
+Guest reading stays in this browser. For a signed-in reader, PostgreSQL saves the chapter, page, fractional offset, reading marker, zoom, chapter completion and dates, reading time per section, goals, streak history, highlights and notes. Highlighted text is included. Chats and imported documents stay on the device. To resume a personal book on another device, open the same file there when imports are enabled.
+
+The reader saves locally first. It sends changed entries after about five seconds of activity and sooner for notes and chapter status. It tries to flush on hide, page exit and logout. Failed writes remain queued for retry on reconnect or the next sign-in in this browser. Open the library or refocus the tab to fetch other devices’ changes. When both readers move, the more recent saved position wins. The current viewport stays in place until the next open. Allow pending changes to finish before clearing browser data.
+
+## Personal books
+
+Adding books defaults to off. For a local trial, set `ENABLE_BOOK_UPLOADS=true` in the root `.env` and run `docker compose up -d --build backend`. Open **Your books → +** to add a text-based PDF or UTF-8 TXT file up to 20 MB. Set the flag back to `false` and repeat the command to stop new imports. Previously saved books stay readable.
+
+The API parses one file at a time per worker, with limits of 1,000 pages, 350,000 extracted PDF words, 500 chapters and four million characters. Scans need a text layer. The browser saves the book in IndexedDB and stores reading progress, highlights and chats per book in local storage. Use **Remove** to delete a personal book and its reading history from that browser. Clearing site data also clears the library.
+
+Personal books use local passage ranking. Only selected passages go to chat and practice after parsing. They do not enter the shared Qdrant collection. Page links use chapter-relative page numbers. PDF chapters start at recognized headings near the top of a page. TXT files use a fixed layout to preserve notes and citations.
+
 ## Returning to the book
 
-Open **Daily goal** in Your books or the progress ring in the wide PDF toolbar. Start with one page per day or enter a personal target. After three reading days, the app compares a proposed target to the median of up to seven previous reading days in the last four weeks. If you usually read two pages and enter ten, it suggests three. You can keep ten.
+Open **Daily goal** in Your books or the progress ring in the wide PDF toolbar. Start with one page per day or enter a personal target. After three reading days, the app compares a proposed target to the median of up to seven previous reading days in the last four weeks. If you usually read two pages and enter ten, it suggests three. You can keep ten. After seven full days without a credited page, the cat offers a one-page goal just for today. Taking it restores the usual goal tomorrow.
 
 A page counts once per local day after 30 active seconds at the reading marker, including time accumulated across sessions. Skimming, background tabs, source previews and open dialogs are excluded. The week strip shows pages read with a filled circle for met goals. Meeting the daily target adds one day to your streak. Missing a day resets it. After a win, edits apply tomorrow. Past streaks carry over without made-up page counts. History stays in this browser.
 
@@ -100,11 +124,11 @@ The optional PostgreSQL voice socket accepts `reading.scope` with `completed_cha
 
 ## Storage and data flow
 
-Position, highlights, personal notes, progress and chat history are stored per browser and origin. Clearing site data removes them. Review uses saved notes locally. Translation sends the selected passage or page, dictation sends audio and selected vocabulary, and chat sends the question and relevant evidence to Sarvam. A whole-book approval applies to one question. PostgreSQL stores session data for the separate voice socket. See the [API guide](backend/README.md) for service boundaries.
+See [account and guest storage](#reading-progress-across-devices) for what syncs and what stays in this browser. Review uses saved notes locally. Translation sends the selected passage or page, dictation sends audio and selected vocabulary, and chat sends the question and relevant evidence to Sarvam. A whole-book approval applies to one question. PostgreSQL stores session data for the separate voice socket. See the [API guide](backend/README.md) for service boundaries.
 
 ## Limits
 
-- The current library has one book. A quick scan unlocks the next chapter. Sustained reading of a main chapter unlocks practice. Creating a local review prompt only needs a note.
+- The default library includes one preloaded book. A quick scan unlocks the next chapter. Sustained reading of a main chapter unlocks practice. Creating a local review prompt only needs a note.
 - The 16-case permission replay checks when to ask for access. It does not measure final answers. [All 810 source ranges](backend/evaluation/README.md#pdf-source-verification) passed PDF word-bound checks. Unmapped passages can only open a chapter.
 - Live microphone testing, a first-time reader and a deployed voice call remain open. See the [handoff](HANDOFF.md) for physical-device checks.
 
@@ -114,6 +138,6 @@ To check the production build, use a second terminal for the API with `make be`.
 
 Run `make eval` to compare the [saved rankings](backend/evaluation/README.md). Run the backend tests from `backend` with `uv run python -m unittest discover -s tests`. For the live permission smoke test, set `RUN_PRISM_EXAMPLES=1` and load the root environment. This sends the original examples in the test file to Sarvam. See [the reader routes](backend/routers/reader.py) and [study tools](backend/routers/study.py).
 
-The demo uses the preloaded book and browser-local notes. The narrated recording follows the homepage, library, translation, note and source jump. The preloaded book is *Operating Systems: Three Easy Pieces* by Remzi H. Arpaci-Dusseau and Andrea C. Arpaci-Dusseau. The authors retain rights to the text. Check redistribution terms before publishing a copy. The separate storage lab is an original exercise. Personal book uploads are deferred.
+The demo uses the preloaded book and browser-local notes. The narrated recording follows the homepage, library, translation, note and source jump. The preloaded book is *Operating Systems: Three Easy Pieces* by Remzi H. Arpaci-Dusseau and Andrea C. Arpaci-Dusseau. The authors retain rights to the text. Check redistribution terms before publishing a copy. The separate storage lab is an original exercise. Personal book uploads are disabled by default.
 
 The source map contains only text fingerprints, PDF page numbers and word offsets. After changing the bundled PDFs or chunking rules, rebuild it locally from `backend` with `uv run python -m pdf_parser.source_map` and restart the API.
