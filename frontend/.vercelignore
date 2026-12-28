@@ -1,0 +1,5 @@
+# Demo recordings are local. The build regenerates the OCR assets.
+public/demo/
+public/paper-ocr/
+.env*
+*.tsbuildinfo

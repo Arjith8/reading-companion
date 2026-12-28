@@ -1,4 +1,7 @@
-ignoredBuiltDependencies:
-  - sharp
-  - unrs-resolver
+allowBuilds:
+  node: false
+  sharp: false
+  speaker: false
+  tesseract.js: false
+  unrs-resolver: false
 
