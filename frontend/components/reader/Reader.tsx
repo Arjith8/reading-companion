@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useImperativeHandle, useMemo, useRef, useState, type ReactNode, type Ref, type RefObject } from "react";
 import { BACKEND_URL } from "@/lib/api";
-import type { Book } from "@/lib/book";
+import { ostepUrl, type Book } from "@/lib/book";
 import { lastPosition, readingData, saveReading, type Highlight, type Position } from "@/lib/reading";
 import { ArrowRightIcon } from "@/components/ui/icons";
 import { useReadingTracker } from "./useReadingTracker";
@@ -451,6 +451,12 @@ function ChapterView({ book, chapter, start, url, marks, highlight, activePositi
         <div className="m-auto p-6 text-center text-sm" role="alert">
           <p>Couldn’t open this PDF. Check the reading server and try again.</p>
           <button className="mt-4 underline" onClick={() => { setFailed(false); setAttempt(attempt + 1); }}>Retry</button>
+          {url && (
+            <a href={`${ostepUrl}${chapter.slug}.pdf#page=${Math.max(1, start.page)}`}
+              target="_blank" rel="noopener noreferrer" className="ml-5 underline">
+              Open chapter on the authors’ website ↗
+            </a>
+          )}
         </div>
       ) : !info ? (
         <p role="status" className="m-auto text-sm">Opening chapter…</p>

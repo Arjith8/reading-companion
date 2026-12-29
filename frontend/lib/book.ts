@@ -21,6 +21,8 @@ export const sample: Book = {
   parts,
 };
 
+export const ostepUrl = "https://pages.cs.wisc.edu/~remzi/OSTEP/";
+
 export function suggestions(allChapters: Chapter[]) {
   const chapters = allChapters.filter(searchableInChat);
   const first = chapters[0];

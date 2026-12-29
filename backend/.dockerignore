@@ -8,8 +8,5 @@ __pycache__/
 dist/
 build/
 
-# Large data — mount these as volumes instead
-ostep/
-
 # Environment secrets
 .env

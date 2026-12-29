@@ -7,7 +7,7 @@ import PersonalLibrary from "./PersonalLibrary";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRightIcon, BookOpenIcon, PlusIcon } from "@/components/ui/icons";
-import { sample } from "@/lib/book";
+import { ostepUrl, sample } from "@/lib/book";
 import { readingData, type Position } from "@/lib/reading";
 import { loadProgress } from "@/lib/storage";
 
@@ -89,6 +89,10 @@ export default function Library() {
           </div>
           <ArrowRightIcon className="hidden h-5 w-5 text-zinc-500 transition-transform group-hover:translate-x-1 sm:block" />
         </Link>
+        <a href={ostepUrl} target="_blank" rel="noopener noreferrer"
+          className="mt-3 inline-block text-sm text-zinc-600 underline underline-offset-4 dark:text-zinc-300">
+          View OSTEP on the authors’ website ↗
+        </a>
       </div>
     </main>
   );
