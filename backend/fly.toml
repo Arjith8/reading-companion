@@ -1,0 +1,31 @@
+app = "ostep-reading-companion-api"
+primary_region = "iad"
+
+[env]
+  WEB_ORIGIN = "https://read.ostep.space"
+  ENABLE_LOCAL_VOICE_SESSIONS = "false"
+  ENABLE_BOOK_UPLOADS = "false"
+  MALLOC_ARENA_MAX = "2"
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [http_service.concurrency]
+    type = "requests"
+    soft_limit = 6
+    hard_limit = 10
+
+  [[http_service.checks]]
+    grace_period = "45s"
+    interval = "30s"
+    timeout = "5s"
+    method = "GET"
+    path = "/health"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"
