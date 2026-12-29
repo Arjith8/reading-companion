@@ -28,7 +28,7 @@ Check the boxes as we complete the project. Before submitting, resolve every ite
 - [x] Demonstrate the complete user loop: input a book/text → useful reading support → retention or follow-up action.
 - [x] Avoid presenting the project primarily as a generic chatbot, summarizer, or unrelated productivity tool.
 
-The [recording](frontend/public/demo/Reading-Companion-15s.mp4) follows a new reader through the library, on-page Hindi translation, note saving and a return to the source. For a live retention check, select **Highlights → Review my highlights**, recall the passage from a note and reveal it. This works before chapter completion.
+The [demo](https://drive.google.com/file/d/1XOvQqgxv9k-VEEaBIFhcWhuaHI1D9mxN/view?usp=sharing) follows a new reader through the library, on-page Hindi translation, note saving and a return to the source. For a live retention check, select **Highlights → Review my highlights**, recall the passage from a note and reveal it. This works before chapter completion.
 
 ## 3. Sarvam product requirement
 
@@ -77,7 +77,7 @@ The [official points page](https://www.sarvam.ai/year-end-hackathon#points) awar
 - [Dictate](frontend/components/chat/useDictation.ts) adds spoken notes to highlights. The live test used synthesized speech. The question microphone still uses Saaras.
 - [Voice Agents](frontend/components/reader/VoiceRevision.tsx) has a browser SDK and a backend signing route. Verify an actual call after deployment before claiming this product. Spoken flashcards work with the speech and chat services independently.
 
-The [15-second walkthrough](frontend/public/demo/Reading-Companion-15s.mp4) shows the production reader, in-place translation, a saved note and a jump to its highlighted source.
+The [demo](README.md#reading-companion-promo) shows the production reader, in-place translation, a saved note and a jump to its highlighted source.
 
 ### Findings for the update form
 
@@ -87,11 +87,11 @@ The [15-second walkthrough](frontend/public/demo/Reading-Companion-15s.mp4) show
 
 ## 5. Submission readiness
 
-- [x] [Reading Companion promo](frontend/public/demo/Reading-Companion-Promo.mp4) and [English captions](demo/Reading-Companion-Promo.srt). The 75-second cut covers the PDF and paper reading flows, Scan lab, practice, sync and daily goals. It uses sample practice questions and reading histories, synthetic narration and original music.
+- [x] [Reading Companion promo](README.md#reading-companion-promo) and [English captions](demo/Reading-Companion-Promo.srt). The 75-second cut covers the PDF and paper reading flows, Scan lab, practice, sync and daily goals. It uses sample practice questions and reading histories, synthetic narration and original music.
 
 - [ ] **Required:** Public GitHub repository URL is final and accessible without credentials.
 - [x] **Required:** README includes project purpose, target user, track, feature overview, Sarvam products used, setup steps, environment variables, and run instructions.
-- [x] **Required:** The [15-second video](frontend/public/demo/Reading-Companion-15s.mp4) plays from the local production build. A shareable URL is pending.
+- [x] The 75-second demo opens in Google Drive while signed out. The 15-second walkthrough plays from the local production build.
 - [x] Demo shows the main user journey in a short, reliable sequence.
 - [x] The recording shows a real English selection becoming a Hindi PDF overlay. The [README](README.md#sarvam-products-used) names the translation service.
 - [x] README includes limitations, known issues, and any content/licensing assumptions.
@@ -118,13 +118,13 @@ These are practical best practices derived from the page's “Build. Experiment.
 
 ### Video preparation
 
-- [x] [Agent Vector product review](frontend/public/demo/Agent-Vector-Review.mp4) with synthetic narration, [captions](demo/Agent-Vector-Review.srt), touch indicators and a closing assessment. This is an AI walkthrough with a real reading bookmark and streak. Independent reader testing is pending.
+- [x] Agent Vector product review with synthetic narration, [captions](demo/Agent-Vector-Review.srt), touch indicators and a closing assessment. This is an AI walkthrough with a real reading bookmark and streak. Independent reader testing is pending.
 
 - [x] Slide 8 shows the daily goal recommendation with seven two-page days. In the isolated browser the three-page suggestion and manual ten-page override both saved. Slides 9 and 10 use the original mascot artwork at 24 fps.
 
 - [x] The last slide shows the proud cat using a staged seven-day streak. It opens the PDF after the tears. Both mascot scenes run locally.
 
-- [x] [Editable final walkthrough](demo/Reading-Companion.pptx) and [PDF preview](demo/Reading-Companion.pdf) with a 15-second product capture, timed presenter notes and measured retrieval results.
+- [x] Editable final walkthrough and [PDF preview](demo/Reading-Companion.pdf) with a 15-second product capture, timed presenter notes and measured retrieval results.
 - [x] Verified the ten-day animation and its two actions with a saved test bookmark. The appearance is controlled by browser-local time. The previous 15-second capture predates the illustrated dialogs.
 - [ ] Record and review the final cut. Use the 29th as the working target and confirm the submission deadline separately.
 
@@ -140,7 +140,7 @@ Open the book and save a note, then use **Review my highlights → Reveal passag
 
 - [ ] Repository URL:
 - [ ] Live app URL:
-- [x] [Local MP4](frontend/public/demo/Reading-Companion-15s.mp4) and [setup instructions](README.md#run-locally).
+- [x] [Shared demo](README.md#reading-companion-promo) and [setup instructions](README.md#run-locally).
 - [ ] Public demo URL verified in a signed-out browser.
 - [x] Selected track: Resolution 01 — Read More Books
 - [x] Reader problem: Technical readers lose their place when they leave the book to understand a difficult passage.

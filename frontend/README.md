@@ -1,10 +1,10 @@
 # Reading Companion frontend
 
-The Next.js reader opens a preloaded book, keeps notes in the browser and links chat evidence back to PDF words. See the [product guide](../README.md) and the [15-second recording](public/demo/Reading-Companion-15s.mp4).
+The Next.js reader opens a preloaded book, keeps notes in the browser and links chat evidence back to PDF words. See the [product guide](../README.md) and the [75-second demo](https://drive.google.com/file/d/1XOvQqgxv9k-VEEaBIFhcWhuaHI1D9mxN/view?usp=sharing).
 
 ## Development
 
-Start the API with `make be` from the repository root. From this directory use the pnpm version in [package.json](package.json).
+Follow the [initial setup](../README.md#run-locally) before starting the API with `make be` from the repository root. From this directory use the pnpm version in [package.json](package.json).
 
 ```sh
 pnpm install
@@ -33,4 +33,4 @@ pnpm build
 pnpm start --hostname localhost --port 3000
 ```
 
-Check [the recording](http://localhost:3000/demo/Reading-Companion-15s.mp4) after startup. Saved browser data is specific to the browser and origin. Use a separate browser profile for first-use testing. The optional Voice Agents button requires a [configured deployment](../README.md#voice-agents).
+Saved browser data is specific to the browser and origin. Use a separate browser profile for first-use testing. The optional Voice Agents button requires a [configured deployment](../README.md#voice-agents).

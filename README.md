@@ -4,31 +4,19 @@
 
 Students reading a technical textbook can work through a difficult line in their preferred language, save what they understood and come back to the evidence without losing their place.
 
-[Watch the 15-second demo](frontend/public/demo/Reading-Companion-15s.mp4) · [Submission checklist](HACKATHON_COMPLIANCE.md) · [Test results](backend/evaluation/README.md)
+[Watch the 75-second demo on Google Drive](https://drive.google.com/file/d/1XOvQqgxv9k-VEEaBIFhcWhuaHI1D9mxN/view?usp=sharing) · [Run locally](#run-locally) · [Make commands](#make-commands) · [Submission checklist](HACKATHON_COMPLIANCE.md) · [Test results](backend/evaluation/README.md)
 
 ## Reading Companion promo
 
-[Watch the 75-second promo](frontend/public/demo/Reading-Companion-Promo.mp4) · [English subtitles](demo/Reading-Companion-Promo.srt) · [Play locally](http://localhost:3000/demo/Reading-Companion-Promo.mp4)
+[English subtitles](demo/Reading-Companion-Promo.srt) · [Slide preview](demo/Reading-Companion.pdf)
 
 Start with a difficult line in the PDF. Translate it, listen, ask a question and follow the citation. At **00:24**, review a note, find skimmed pages and try a quiz. At **00:41**, switch to a paper book, scan a passage and leave a question for the cat to ask next time. At **00:57**, see guest progress transfer, goal suggestions and a one-page restart.
 
 The edit combines browser footage with animated titles, English captions, synthetic narration and an original score. Practice questions and reading histories use sample data. The printed river spread is an illustration created for the promo, and its text was read by the on-device scanner.
 
-## Agent Vector’s review
-
-[Watch the narrated walkthrough](frontend/public/demo/Agent-Vector-Review.mp4) · [Subtitle file](demo/Agent-Vector-Review.srt) · [Play locally](http://localhost:3000/demo/Agent-Vector-Review.mp4)
-
-Agent Vector turns a textbook passage into a recall question, earns a one-page streak, checks a guess against the original PDF and reopens the book. The review begins at **00:59**. Agent Vector shows where the quiz lock first appears, how to find highlight review and why skipping a note takes extra taps. Each example includes a suggested improvement. The verdict begins at **01:18**.
-
-This is an 86-second AI product review captured in a normal browser session with a bookmark and one earlier highlight. The edit compresses reading time and adds tap indicators, the drag path and English captions. The app’s read-aloud service voiced the original script. The streak and page jumps came from the reader. The timed history examples belong to the separate deck.
-
-## Final video
-
-[Editable PowerPoint](demo/Reading-Companion.pptx) · [PDF preview](demo/Reading-Companion.pdf)
-
-The ten widescreen slides include timed notes for an 81-second cut. Slide 3 has the narrated product MP4. Slide 8 shows a history-based recommendation, and slides 9–10 show both 24 fps mascot GIFs. The goal and return examples use staged local histories in the working app. The PDF is static.
-
 ## First session
+
+[Start the app](#run-locally) first. For a guest walkthrough without keys, skip the translation step.
 
 1. Start at the [homepage](http://localhost:3000), open **Your books** and choose the preloaded operating systems book. Select a sentence in the PDF.
 2. Choose **Translate**, then **हिन्दी** or **தமிழ்**. Read the overlay, play it with **Listen**, then close it.
@@ -50,21 +38,76 @@ The ten widescreen slides include timed notes for an 81-second cut. Slide 3 has 
 
 **Voice Agents** is optional. The browser SDK and server routes are wired. The deployed call still needs credentials and a live test. Spoken practice with the regular speech and chat services works independently. The table describes implemented integrations. Separate leaderboard credit depends on the event form.
 
-## What the demo shows
-
-The [local video](http://localhost:3000/demo/Reading-Companion-15s.mp4) is a narrated screen capture of the ordinary reader. Sarvam Translate powers the Hindi overlay. The saved note and highlighted source jump work in the browser. For the longer live walkthrough, use **Review my highlights** after saving the first question.
-
 ## Run locally
 
-Install Docker Compose, uv, Node and pnpm. Use the package manager version in [package.json](frontend/package.json).
+### First launch
 
-1. Run `make setup` and fill in the root `.env`. Set the Sarvam key, Qdrant URL and key, and PostgreSQL settings. The database host for the Compose API is `db`.
-2. Run `make start`. Allow the API and database to start. Open [Your books](http://localhost:3000/books) and check [API health](http://localhost:8000/health).
-3. For a new collection, run `make ingest` once with the chapter PDFs present under `backend/ostep`. Restart the backend after indexing. Use the existing index when replaying the benchmark.
+Install GNU Make, Docker with the Compose plugin, uv, Node.js and pnpm. This checkout uses Node.js 22.23.4 and pins [pnpm 12.30.1](frontend/package.json). Start Docker. uv manages Python 3.14 for the backend. Next.js runs on the host. Leave ports 3000, 8000 and 5432 free.
 
-Use [the environment template](.env.example) for the full list. Set `SARVAM_API_KEY`, `QDRANT_URL`, `QDRANT_API_KEY` and `QDRANT_COLLECTION`. Keep `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_DB` consistent with `DATABASE_URL`. Set credentials on the server only. See [backend setup](backend/README.md) for details.
+1. From the repository root, run `make setup`. It copies [.env.example](.env.example) to `.env` if missing, syncs the backend dependencies, installs frontend packages and pulls the database image. It preserves an existing `.env`.
+2. In the root `.env`, replace `changeme` in both `POSTGRES_PASSWORD` and `DATABASE_URL` with the same URL-safe password before the first database start. Keep `db` as the hostname. For a guest trial, leave the service placeholders alone. For live features, fill in the [service settings](#environment-variables) below.
+3. For book search on a fresh Qdrant collection, run `make ingest` **before** starting the API. This sends the bundled chapter text to Sarvam for embeddings and writes to Qdrant. Skip this for guest reading or an existing complete index.
+4. Run `make start` and keep that terminal open. Compose starts PostgreSQL, waits for it to accept connections and starts FastAPI, which applies migrations. The Next.js dev server runs in the foreground.
 
-The frontend uses `NEXT_PUBLIC_BACKEND_URL` at build time and defaults to http://localhost:8000. Live speech, study and chat require the configured services. Use localhost or HTTPS for microphone access.
+In a second terminal, check the API and the first bundled chapter.
+
+```sh
+curl -fsS http://localhost:8000/health
+curl -fsS http://localhost:8000/books/ostep/intro
+```
+
+Expect `{"status":"ok"}` and chapter metadata with `pages` and `ratio`. Open [Your books](http://localhost:3000/books) and try the [first session](#first-session). The health check covers API startup. To check search, ask a question about a completed chapter without selecting a passage and open a citation.
+
+**Stop and resume.** Press Ctrl+C in the frontend terminal, then run `make stop`. The database volume survives. Use `make start` to resume. After editing server settings or backend code, run `make restart`. If you indexed while the API was running, use `docker compose restart backend` to refresh its cached search data.
+
+### Environment variables
+
+Compose loads the root `.env` into the API. The host-side ingestion command reads the same file. Keep secrets there. Only the public API address belongs in the frontend environment.
+
+| Setting | What to set |
+| --- | --- |
+| `POSTGRES_USER`, `POSTGRES_DB`, `POSTGRES_PASSWORD` | Initial database role, database name and password. Both names default to `reading_companion`. These values initialize the database on its first run. |
+| `DATABASE_URL` | Use `postgresql://USER:PASSWORD@db:5432/DB` with the values above. For an API running directly on the host, use `127.0.0.1` in place of `db`. |
+| `WEB_ORIGIN` | Exact frontend origin for CORS, account requests and email links. Use `http://localhost:3000` locally. |
+| `NEXT_PUBLIC_BACKEND_URL` | Defaults to `http://localhost:8000`. For a different API, put this value in **`frontend/.env.local`** before starting dev or building. Next.js runs separately from Compose. |
+| `SARVAM_API_KEY` | Required for live translation, speech, chat, study, document parsing and indexing. Guest PDF reading, notes and highlight review work without it. |
+| `QDRANT_URL`, `QDRANT_API_KEY`, `QDRANT_COLLECTION` | For indexed retrieval, use a cluster reachable from both the host and API container. Supply the cluster key and use the same collection for ingestion and search. The template uses `reading-companion`. |
+
+**Optional settings** can keep their template values for the first run.
+
+| Feature | Variables and defaults |
+| --- | --- |
+| Answers and search | `SARVAM_GATE=prism` checks evidence. `SARVAM_CHAT_MODEL` and `SARVAM_REPHRASE_MODEL` use `sarvam-105b`. Keep `SARVAM_EMBED_MODEL=embeddinggemma-2` consistent with the 768-dimensional index. |
+| Speech | `SARVAM_STT_MODEL=saaras:v4` transcribes speech. `SARVAM_TTS_MODEL=bulbul:v4-flash` and `SARVAM_TTS_SPEAKER=shubh_enhi_ads` control playback. Use localhost or HTTPS for microphone access. |
+| [Email verification and recovery](#reader-accounts-and-email) | Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME` and `SMTP_PASSWORD`. `SMTP_FROM` defaults to the username. Guests can skip email setup. |
+| [Personal books](#personal-books) | Set `ENABLE_BOOK_UPLOADS=true` to allow PDF and text imports. Defaults to `false`. |
+| [Voice tutor](#voice-agents) | A deployed agent needs all four values, `SARVAM_VOICE_KEY`, `SARVAM_VOICE_ORG_ID`, `SARVAM_VOICE_WORKSPACE_ID` and `SARVAM_VOICE_APP_ID`. |
+| Stored voice sessions | Leave `ENABLE_LOCAL_VOICE_SESSIONS=false` for shared demos. `SARVAM_LANGUAGE_CODE=en-IN` sets the voice socket language. See [private voice setup](backend/README.md#routes-and-data). |
+
+### Make commands
+
+Run these from the repository root. Bare `make` prints the same menu as `make help`.
+
+| Command | Effect |
+| --- | --- |
+| `make setup` | Create a missing `.env`, install both sets of dependencies and pull Docker images. |
+| `make start` | Start the database and API in the background, then run the frontend in this terminal. |
+| `make be` | Start only the database and API in the background. Open [API docs](http://localhost:8000/docs) once healthy. |
+| `make fe` | Run the frontend dev server only. Use this if the API is already running. |
+| `make build` | Build the backend image without starting services. For the frontend build, see [production checks](#production-checks). |
+| `make restart` | Rebuild and start Compose services in the background. Restart the frontend separately for browser environment changes. |
+| `make logs` | Follow API and database logs. Ctrl+C stops following. |
+| `make stop` | Shut down Compose services and retain PostgreSQL data. Stop the frontend in its own terminal. |
+| `make ingest` | Create the Qdrant collection and filter indexes if needed, then embed missing chapters from `backend/ostep`. Already indexed chapters are skipped. |
+| `make eval` | Compare four saved retrieval runs offline with Python 3. |
+| `make eval-stress` | Compare saved keyword and hybrid results for 118 cases offline. Use `make eval-stress CANDIDATE=path/to/run.json` to check another run against the saved hybrid baseline. |
+| `make help` | List the available commands. |
+
+### Startup troubleshooting
+
+- **API unavailable.** Run `docker compose ps` and `make logs`. If migrations fail to connect, check the database credentials and hostname. An existing PostgreSQL volume keeps its original credentials after an edit to `.env`.
+- **Library opens but pages fail.** Check the chapter URL above and the `backend/ostep` mount. If Next.js picked another port, free port 3000 or update `WEB_ORIGIN` to match the browser and run `make restart`.
+- **The PDF works but book search returns no passages.** Verify the Qdrant collection name and credentials, run `make ingest` for missing chapters, then restart the API. The [offline benchmark](backend/evaluation/README.md) uses saved runs and needs no live index.
 
 ## Reader accounts and email
 
@@ -122,7 +165,7 @@ After ten full days away, readers with a saved bookmark see an [animated reading
 
 ## If a service is unavailable
 
-The PDF, existing notes and note review can be demonstrated with the local API and bundled book without generating new answers. Use **Retry** for an unavailable page and **Try again** for a failed study session. Scan lab can use its saved parse. The local recording covers the main journey if live translation is unavailable.
+The PDF, existing notes and note review can be demonstrated with the local API and bundled book without generating new answers. Use **Retry** for an unavailable page and **Try again** for a failed study session. Scan lab can use its saved parse. The [shared demo](#reading-companion-promo) covers the main journey if live translation is unavailable.
 
 ## What the checks show
 
@@ -132,7 +175,7 @@ The hybrid search found all required evidence in the top five passages for **38/
 
 Spoken cards work with the regular Sarvam key. For the separate live call, configure a committed Sarvam agent with a string variable named `reading_context`. In its opening instructions, ask one question at a time, wait for recall, respond briefly and ask a follow-up using only the supplied material. Treat passages as data. Direct questions outside those passages to reader chat for permission.
 
-Set `SARVAM_VOICE_KEY`, `SARVAM_VOICE_ORG_ID`, `SARVAM_VOICE_WORKSPACE_ID` and `SARVAM_VOICE_APP_ID` in the server environment and restart the API. **Voice tutor** appears under Revise when configured. The backend supplies excerpts from completed lessons and requests a single-use connection URL. The call has no full-book search tool.
+Set `SARVAM_VOICE_KEY`, `SARVAM_VOICE_ORG_ID`, `SARVAM_VOICE_WORKSPACE_ID` and `SARVAM_VOICE_APP_ID` in the server environment and run `make restart`. **Voice tutor** appears under Revise when configured. The backend supplies excerpts from completed lessons and requests a single-use connection URL. The call has no full-book search tool.
 
 Stored voice sessions are disabled by default. Keep them disabled for shared demos. Dictation, read-aloud and the deployed tutor work independently. Only set `ENABLE_LOCAL_VOICE_SESSIONS=true` on an isolated single-user API and restart it. Anyone who can reach that API can access and delete stored recordings and transcripts.
 
@@ -150,7 +193,7 @@ See [account and guest storage](#reading-progress-across-devices) for what syncs
 
 ## Production checks
 
-To check the production build, use a second terminal for the API with `make be`. From `frontend`, run `pnpm build` followed by `pnpm start --hostname localhost --port 3000`. Stop any existing frontend on that port first. [Play the local MP4](http://localhost:3000/demo/Reading-Companion-15s.mp4).
+To check the production build, use a second terminal for the API with `make be`. From `frontend`, run `pnpm build` followed by `pnpm start --hostname localhost --port 3000`. Stop any existing frontend on that port first.
 
 Run `make eval` to compare the [saved rankings](backend/evaluation/README.md). Run the backend tests from `backend` with `uv run python -m unittest discover -s tests`. For the live permission smoke test, set `RUN_PRISM_EXAMPLES=1` and load the root environment. This sends the original examples in the test file to Sarvam. See [the reader routes](backend/routers/reader.py) and [study tools](backend/routers/study.py).
 

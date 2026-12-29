@@ -4,17 +4,17 @@
 
 ## Current reader and backlog
 
-The [README](README.md) covers setup, the user walkthrough and the [Sarvam product list](README.md#sarvam-products-used). [The compliance checklist](HACKATHON_COMPLIANCE.md) tracks registration, judging evidence and submission. Keep the [15-second recording](frontend/public/demo/Reading-Companion-15s.mp4) as the ordinary product path. No lab or test screens appear in it.
+The [README](README.md) covers setup, the user walkthrough and the [Sarvam product list](README.md#sarvam-products-used). [The compliance checklist](HACKATHON_COMPLIANCE.md) tracks registration, judging evidence and submission. Keep the [75-second demo](https://drive.google.com/file/d/1XOvQqgxv9k-VEEaBIFhcWhuaHI1D9mxN/view?usp=sharing) as the ordinary product path. No lab or test screens appear in it.
 
 ### Completed
 
-- [x] [Agent Vector review](frontend/public/demo/Agent-Vector-Review.mp4) and [matching SRT](demo/Agent-Vector-Review.srt). The recording uses a real bookmarked browser session. The daily count moved from zero to one during active reading. New note on page 2, return to page 3, then library and reopen. Final critique starts at 00:59. The three suggestions cover quiz availability, a direct shortcut for highlight review and skipping a note before revealing it. The verdict starts at 01:18. Speech is synthetic. The product recording remains separate from the original 15-second cut and the slide deck.
+- [x] Agent Vector review and [matching SRT](demo/Agent-Vector-Review.srt). The recording uses a real bookmarked browser session. The daily count moved from zero to one during active reading. New note on page 2, return to page 3, then library and reopen. Final critique starts at 00:59. The three suggestions cover quiz availability, a direct shortcut for highlight review and skipping a note before revealing it. The verdict starts at 01:18. Speech is synthetic. The product recording remains separate from the original 15-second cut and the slide deck.
 
 - [x] Daily page goals, suggestions and the weekly streak calendar are on the library and in the wide reader toolbar. Verified both options in an isolated test profile with seven two-page days. Both GIFs average 24 fps. Slide 8 has the goal editor and slides 9–10 have the updated animations.
 
 - [x] Seven completed goal days trigger the [proud cat](frontend/public/bookcat-proud.gif) once per streak. Verified the timed automatic return to chapter 4, page 3 on an isolated origin using the real PDF. Playback respects reduced motion. [Local tests](frontend/lib/returnVisit.test.mjs) cover gaps, repeat visits and multiple sessions.
 
-- [x] [Final demo deck](demo/Reading-Companion.pptx) and [static preview](demo/Reading-Companion.pdf). Ten slides, timing and narration in the notes, the MP4 embedded on slide 3 and both mascot greetings at the end. The 29th is the working wrap-up target. Confirm the official deadline separately.
+- [x] Final demo deck and [static preview](demo/Reading-Companion.pdf). Ten slides, timing and narration in the notes, the MP4 embedded on slide 3 and both mascot greetings at the end. The 29th is the working wrap-up target. Confirm the official deadline separately.
 - [x] Restyled the note, translation, highlight review, scan, quiz, revision and delete dialogs. Checked the saved note review on the production reader. Verified dismissal and a simulated ten-day return on an isolated origin at 360 × 640. The [time checks](frontend/lib/returnVisit.test.mjs) cover the boundary and duplicate visits.
 - [x] **Review my highlights** works from Highlights or a locked practice screen with one saved note. The answer stays hidden until revealed. Readers can continue, finish or open the source. Practice eligibility is unchanged.
 - [x] Replayed all 16 approved scoped checks against the indexed hybrid contexts. Eight questions had complete support and eight required permission. All 16 decisions matched, with zero scope violations. The [report](backend/evaluation/README.md) separates this replay from the earlier three errors and from final-answer review.
