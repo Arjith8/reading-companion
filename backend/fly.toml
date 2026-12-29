@@ -1,4 +1,4 @@
-app = "ostep-reading-companion-api"
+app = "reading-companion"
 primary_region = "iad"
 
 [env]
