@@ -4,7 +4,7 @@
 
 Students reading a technical textbook can work through a difficult line in their preferred language, save what they understood and come back to the evidence without losing their place.
 
-[Watch the 75-second demo on Google Drive](https://drive.google.com/file/d/1XOvQqgxv9k-VEEaBIFhcWhuaHI1D9mxN/view?usp=sharing) · [Run locally](#run-locally) · [Make commands](#make-commands) · [Submission checklist](HACKATHON_COMPLIANCE.md) · [Test results](backend/evaluation/README.md)
+[Try Reading Companion as a guest](https://read.ostep.space/books) · [Watch the 75-second demo on Google Drive](https://drive.google.com/file/d/1XOvQqgxv9k-VEEaBIFhcWhuaHI1D9mxN/view?usp=sharing) · [Run locally](#run-locally) · [Make commands](#make-commands) · [Submission checklist](HACKATHON_COMPLIANCE.md) · [Test results](backend/evaluation/README.md)
 
 ## Reading Companion promo
 
