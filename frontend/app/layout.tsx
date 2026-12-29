@@ -1,5 +1,3 @@
-import ReaderSession, { ProfileReady } from "@/components/ReaderSession";
-import WelcomeBack from "@/components/WelcomeBack";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
@@ -26,12 +24,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
-        <ReaderSession>
-          {children}
-          <ProfileReady><WelcomeBack /></ProfileReady>
-        </ReaderSession>
-      </body>
+      <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );
 }

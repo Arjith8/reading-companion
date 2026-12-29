@@ -1,16 +1,9 @@
-"use client";
-
-import { useAccount } from "@/components/ReaderSession";
 import Link from "next/link";
 import { ArrowRightIcon, BookOpenIcon, MicIcon } from "@/components/ui/icons";
 
 export default function Hero() {
-  const account = useAccount();
   return (
     <header className="flex flex-1 flex-col items-center justify-center px-6 py-8 text-center">
-      <Link href="/account" className="absolute top-6 right-6 rounded-full border border-zinc-300 px-5 py-2 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900">
-        {account ? "@" + account.username : "Sign in"}
-      </Link>
       <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-600 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
         <BookOpenIcon className="h-4 w-4" />
         <span>Reading Companion</span>
